@@ -1,2 +1,13 @@
-# gomoku
-Single-file Gomoku game with Alpha-Beta AI
+# 五子棋（浏览器单文件版）
+
+一个无需构建、直接用浏览器打开就能玩的五子棋小游戏：玩家执黑棋，AI 执白棋。
+
+## 功能
+
+- 15×15 棋盘、完整胜负与平局判定
+- 基于棋型评分、双威胁判断和 Alpha-Beta 剪枝的本地 AI
+- 单文件 HTML/CSS/JS，无外部依赖
+
+## 运行
+
+直接用浏览器打开 `五子棋.html`。
