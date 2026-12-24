@@ -4,6 +4,8 @@
 
 ## 在线试玩
 
+在仓库的 `Settings -> Pages` 中将 `main` 分支根目录设为发布源，启用后访问：
+
 https://efanpp.github.io/gomoku/
 
 ## 功能
