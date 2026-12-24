@@ -266,9 +266,25 @@
       animation: winPulse .8s ease-in-out infinite alternate;
     }
 
+    .cell.forbidden {
+      z-index: 1;
+      background: rgba(182, 77, 62, .26);
+      box-shadow: inset 0 0 0 2px var(--danger);
+      animation: forbiddenFlash .3s ease-in-out 2 alternate;
+    }
+
+    .board-frame.is-replay .cell {
+      cursor: default;
+    }
+
     @keyframes winPulse {
       from { filter: brightness(1); }
       to { filter: brightness(1.16); }
+    }
+
+    @keyframes forbiddenFlash {
+      from { background: rgba(182, 77, 62, .12); }
+      to { background: rgba(182, 77, 62, .34); }
     }
 
     .status-bar {
@@ -328,6 +344,77 @@
       color: var(--muted);
       font-size: 12px;
       line-height: 1.3;
+    }
+
+    .replay-bar {
+      width: calc(var(--cell) * 15 + 22px);
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+    }
+
+    .replay-info {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .replay-info strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .replay-actions {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 5px;
+    }
+
+    .replay-btn {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .replay-btn:hover:not(:disabled) {
+      border-color: #a7c6be;
+      background: #f5faf8;
+    }
+
+    .replay-btn:disabled {
+      color: #a7b1ad;
+      background: #f5f7f6;
+      cursor: not-allowed;
+    }
+
+    .replay-btn svg {
+      width: 13px;
+      height: 13px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
     }
 
     .result-card {
@@ -445,6 +532,46 @@
       line-height: 1.2;
     }
 
+    .sound-btn {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--accent-dark);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sound-btn:hover {
+      border-color: #a7c6be;
+      background: #f5faf8;
+    }
+
+    .sound-btn.is-muted {
+      color: var(--muted);
+      background: #f3f5f4;
+    }
+
+    .sound-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .sound-btn.is-muted .sound-wave {
+      display: none;
+    }
+
     .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -483,6 +610,66 @@
       font-weight: 700;
     }
 
+    .section-heading-inline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-status {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.2;
+    }
+
+    .variant-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .variant-option {
+      min-height: 40px;
+      padding: 7px 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .variant-option:hover {
+      border-color: #a7c6be;
+      background: #f8fbfa;
+    }
+
+    .variant-option.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .variant-description {
+      min-height: 48px;
+      margin: 0;
+      padding: 8px 9px;
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      background: #f4f8f7;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .difficulty-section.is-disabled .difficulty-grid {
+      opacity: .48;
+    }
+
     .difficulty-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -499,9 +686,13 @@
       text-align: left;
     }
 
-    .difficulty-option:hover {
+    .difficulty-option:hover:not(:disabled) {
       border-color: #a7c6be;
       background: #f8fbfa;
+    }
+
+    .difficulty-option:disabled {
+      cursor: not-allowed;
     }
 
     .difficulty-option.is-active {
@@ -751,6 +942,19 @@
       }
 
       .result-card h2 { font-size: 21px; }
+
+      .replay-bar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .replay-actions {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .replay-btn {
+        padding-inline: 5px;
+      }
     }
   </style>
 </head>
@@ -770,7 +974,7 @@
           <strong id="modeMetric">自由对弈</strong>
         </div>
         <div class="metric">
-          <span>你的手数</span>
+          <span id="moveMetricLabel">你的手数</span>
           <strong id="moveMetric">0 手</strong>
         </div>
       </div>
@@ -798,6 +1002,23 @@
             <span id="statusText">黑棋先行，落下第一子</span>
           </div>
         </div>
+        <div class="replay-bar" aria-label="棋谱复盘">
+          <span id="replayInfo" class="replay-info"><strong>棋谱</strong> · 共 0 手</span>
+          <div class="replay-actions">
+            <button id="replayPrevBtn" class="replay-btn" type="button" title="查看上一步" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              <span>上一步</span>
+            </button>
+            <button id="replayNextBtn" class="replay-btn" type="button" title="查看下一步" disabled>
+              <span>下一步</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button id="replayCurrentBtn" class="replay-btn" type="button" title="返回当前对局" disabled>
+              <span>返回当前</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
       </section>
 
       <aside class="side-panel" aria-label="对弈设置">
@@ -806,6 +1027,10 @@
             <span class="eyebrow">对弈设置</span>
             <h2>选择玩法</h2>
           </div>
+          <button id="soundBtn" class="sound-btn" type="button" aria-pressed="true" title="关闭落子音效">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="sound-wave" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <span id="soundLabel">音效开</span>
+          </button>
         </div>
 
         <div class="mode-switch" role="tablist" aria-label="玩法模式">
@@ -814,8 +1039,18 @@
         </div>
 
         <section id="casualPanel" class="control-section">
-          <h3 class="section-title">难度等级</h3>
-          <div id="difficultyGrid" class="difficulty-grid" role="group" aria-label="难度等级"></div>
+          <div class="control-section">
+            <h3 class="section-title">规则玩法</h3>
+            <div id="variantGrid" class="variant-grid" role="group" aria-label="规则玩法"></div>
+            <p id="variantDescription" class="variant-description"></p>
+          </div>
+          <div id="difficultySection" class="control-section difficulty-section">
+            <div class="section-heading-inline">
+              <h3 class="section-title">难度等级</h3>
+              <span id="difficultyStatus" class="section-status">AI 对手级别</span>
+            </div>
+            <div id="difficultyGrid" class="difficulty-grid" role="group" aria-label="难度等级"></div>
+          </div>
         </section>
 
         <section id="campaignPanel" class="control-section" hidden>
@@ -872,8 +1107,11 @@
         [1, 1],
         [1, -1]
       ];
-      const HUMAN_PLAYER = 1;
-      const AI_PLAYER = 2;
+      const EMPTY = 0;
+      const BLACK = 1;
+      const WHITE = 2;
+      const HUMAN_PLAYER = BLACK;
+      const AI_PLAYER = WHITE;
       const WIN_SCORE = 100000000;
       const WINDOW_EVAL_SCORE = [0, 2, 25, 350, 6000, WIN_SCORE];
       const POINT_WINDOW_SCORE = [0, 4, 120, 2200, 70000, WIN_SCORE];
@@ -883,6 +1121,44 @@
       const CANDIDATE_OFFSETS = [];
       const STAR_POINTS = new Set([3 * SIZE + 3, 3 * SIZE + 11, 7 * SIZE + 7, 11 * SIZE + 3, 11 * SIZE + 11]);
       const STORAGE_KEY = 'gomoku_campaign_progress_v1';
+
+      const VARIANTS = {
+        standard: {
+          label: '标准五子棋',
+          shortLabel: '标准',
+          description: '双方轮流落子，先形成五连（含长连）的一方获胜。'
+        },
+        renju: {
+          label: '禁手连珠',
+          shortLabel: '禁手',
+          description: '黑棋三三、四四、长连（6 子及以上）为禁手；白棋不受限，黑棋四三可以胜。'
+        },
+        anti: {
+          label: '反五子棋',
+          shortLabel: '反五',
+          description: '任意一方率先连成五子（含长连）立即判负，由对手获胜。'
+        },
+        pvp: {
+          label: '双人同屏',
+          shortLabel: '双人',
+          description: '本地两人同屏轮流落子，黑棋先行，采用标准无禁手规则。'
+        }
+      };
+
+      const FORBIDDEN_INFO = {
+        overline: {
+          title: '长连禁手',
+          text: '黑棋落子会形成六子或更长的连珠'
+        },
+        'double-four': {
+          title: '四四禁手',
+          text: '黑棋落子会同时形成两个四'
+        },
+        'double-three': {
+          title: '三三禁手',
+          text: '黑棋落子会同时形成两个活三'
+        }
+      };
 
       const DIFFICULTIES = {
         easy: {
@@ -1023,12 +1299,18 @@
       }
 
       const board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      const boardFrame = document.querySelector('.board-frame');
       const boardEl = document.getElementById('board');
       const statusBar = document.getElementById('statusBar');
       const statusTitleEl = document.getElementById('statusTitle');
       const statusTextEl = document.getElementById('statusText');
       const modeMetricEl = document.getElementById('modeMetric');
+      const moveMetricLabel = document.getElementById('moveMetricLabel');
       const moveMetricEl = document.getElementById('moveMetric');
+      const variantGrid = document.getElementById('variantGrid');
+      const variantDescription = document.getElementById('variantDescription');
+      const difficultySection = document.getElementById('difficultySection');
+      const difficultyStatus = document.getElementById('difficultyStatus');
       const difficultyGrid = document.getElementById('difficultyGrid');
       const casualPanel = document.getElementById('casualPanel');
       const campaignPanel = document.getElementById('campaignPanel');
@@ -1043,6 +1325,12 @@
       const hintBtn = document.getElementById('hintBtn');
       const undoBtn = document.getElementById('undoBtn');
       const resetBtn = document.getElementById('resetBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const soundLabel = document.getElementById('soundLabel');
+      const replayInfo = document.getElementById('replayInfo');
+      const replayPrevBtn = document.getElementById('replayPrevBtn');
+      const replayNextBtn = document.getElementById('replayNextBtn');
+      const replayCurrentBtn = document.getElementById('replayCurrentBtn');
       const resultCard = document.getElementById('resultCard');
       const resultKicker = document.getElementById('resultKicker');
       const resultTitle = document.getElementById('resultTitle');
@@ -1054,16 +1342,24 @@
       const cells = [];
 
       let mode = 'casual';
+      let gameplay = 'standard';
       let selectedDifficulty = 'normal';
       let selectedLevel = 0;
       let turn = 'black';
       let gameOver = false;
       let aiTimer = null;
+      let audioContext = null;
+      let soundEnabled = true;
       let placedCount = 0;
       let humanMoveCount = 0;
       let lastMoveIdx = -1;
       let hintIdx = -1;
+      let forbiddenMarkIdx = -1;
       let history = [];
+      let replayMode = false;
+      let replayCursor = 0;
+      let replayReturnResultVisible = false;
+      let winningLineIndices = [];
       let searchAborted = false;
       let resultPrimaryAction = null;
       let resultSecondaryAction = null;
@@ -1103,32 +1399,48 @@
         }
       }
 
+      renderGameplayUI();
       renderDifficultyUI();
+      updateSoundUI();
       bindEvents();
       setMode('casual');
 
       function loadProgress() {
         const stars = Array(CAMPAIGN_LEVELS.length).fill(0);
+        let raw;
         try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (saved && Array.isArray(saved.stars)) {
-            for (let i = 0; i < Math.min(stars.length, saved.stars.length); i++) {
-              const value = Number(saved.stars[i]);
-              if (Number.isFinite(value)) stars[i] = Math.max(0, Math.min(3, Math.floor(value)));
-            }
-          }
+          raw = window.localStorage.getItem(STORAGE_KEY);
         } catch (error) {
-          // Local storage can be unavailable when opened under strict privacy settings.
+          if (!isRecoverableStorageError(error)) throw error;
+          return { stars };
+        }
+        if (raw === null) return { stars };
+
+        const saved = JSON.parse(raw);
+        if (!saved || !Array.isArray(saved.stars)) {
+          throw new Error('闯关进度数据格式无效');
+        }
+        for (let i = 0; i < Math.min(stars.length, saved.stars.length); i++) {
+          const value = Number(saved.stars[i]);
+          if (!Number.isFinite(value)) throw new Error(`闯关进度第 ${i + 1} 关星级无效`);
+          stars[i] = Math.max(0, Math.min(3, Math.floor(value)));
         }
         return { stars };
       }
 
       function saveProgress() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(campaignProgress));
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(campaignProgress));
         } catch (error) {
-          // Keep progress in memory for the current session.
+          if (!isRecoverableStorageError(error)) throw error;
         }
+      }
+
+      function isRecoverableStorageError(error) {
+        const recoverableNames = ['SecurityError', 'NotAllowedError', 'QuotaExceededError'];
+        return typeof DOMException !== 'undefined'
+          && error instanceof DOMException
+          && recoverableNames.includes(error.name);
       }
 
       function isLevelUnlocked(index) {
@@ -1145,9 +1457,17 @@
           button.addEventListener('click', () => setMode(button.dataset.mode));
         });
 
+        variantGrid.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-gameplay]');
+          if (!button || button.dataset.gameplay === gameplay) return;
+          gameplay = button.dataset.gameplay;
+          updateGameplayUI();
+          newGame();
+        });
+
         difficultyGrid.addEventListener('click', (event) => {
           const button = event.target.closest('[data-difficulty]');
-          if (!button || button.dataset.difficulty === selectedDifficulty) return;
+          if (!button || button.disabled || button.dataset.difficulty === selectedDifficulty) return;
           selectedDifficulty = button.dataset.difficulty;
           updateDifficultyUI();
           newGame();
@@ -1163,6 +1483,10 @@
         hintBtn.addEventListener('click', showHint);
         undoBtn.addEventListener('click', undoMove);
         resetBtn.addEventListener('click', newGame);
+        soundBtn.addEventListener('click', toggleSound);
+        replayPrevBtn.addEventListener('click', () => stepReplay(-1));
+        replayNextBtn.addEventListener('click', () => stepReplay(1));
+        replayCurrentBtn.addEventListener('click', returnToCurrent);
         resultPrimaryBtn.addEventListener('click', () => {
           if (resultPrimaryAction) resultPrimaryAction();
         });
@@ -1181,6 +1505,7 @@
         });
         casualPanel.hidden = mode !== 'casual';
         campaignPanel.hidden = mode !== 'campaign';
+        updateDifficultyAvailability();
         renderCampaignUI();
         newGame();
       }
@@ -1197,6 +1522,34 @@
         return activeConfig().opponent;
       }
 
+      function isLocalPvp() {
+        return mode === 'casual' && gameplay === 'pvp';
+      }
+
+      function activeRuleVariant() {
+        if (mode === 'campaign' || gameplay === 'pvp') return 'standard';
+        return gameplay;
+      }
+
+      function renderGameplayUI() {
+        variantGrid.innerHTML = Object.entries(VARIANTS).map(([key, item]) => `
+          <button class="variant-option ${key === gameplay ? 'is-active' : ''}" type="button" data-gameplay="${key}" aria-pressed="${key === gameplay}">
+            ${item.label}
+          </button>
+        `).join('');
+        updateGameplayUI();
+      }
+
+      function updateGameplayUI() {
+        variantGrid.querySelectorAll('[data-gameplay]').forEach((button) => {
+          const active = button.dataset.gameplay === gameplay;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        variantDescription.textContent = VARIANTS[gameplay].description;
+        updateDifficultyAvailability();
+      }
+
       function renderDifficultyUI() {
         difficultyGrid.innerHTML = Object.entries(DIFFICULTIES).map(([key, item]) => `
           <button class="difficulty-option ${key === selectedDifficulty ? 'is-active' : ''}" type="button" data-difficulty="${key}" aria-pressed="${key === selectedDifficulty}">
@@ -1211,6 +1564,15 @@
           const active = button.dataset.difficulty === selectedDifficulty;
           button.classList.toggle('is-active', active);
           button.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function updateDifficultyAvailability() {
+        const disabled = gameplay === 'pvp';
+        difficultySection.classList.toggle('is-disabled', disabled);
+        difficultyStatus.textContent = disabled ? '同屏对战无需 AI' : 'AI 对手级别';
+        difficultyGrid.querySelectorAll('[data-difficulty]').forEach((button) => {
+          button.disabled = disabled;
         });
       }
 
@@ -1248,10 +1610,15 @@
       }
 
       function updateMetrics() {
-        modeMetricEl.textContent = mode === 'campaign'
-          ? `闯关 ${selectedLevel + 1}/${CAMPAIGN_LEVELS.length}`
-          : `${DIFFICULTIES[selectedDifficulty].label}难度`;
-        moveMetricEl.textContent = `${humanMoveCount} 手`;
+        if (mode === 'campaign') {
+          modeMetricEl.textContent = `闯关 ${selectedLevel + 1}/${CAMPAIGN_LEVELS.length}`;
+        } else if (isLocalPvp()) {
+          modeMetricEl.textContent = '双人同屏';
+        } else {
+          modeMetricEl.textContent = `${VARIANTS[gameplay].shortLabel} · ${DIFFICULTIES[selectedDifficulty].label}`;
+        }
+        moveMetricLabel.textContent = isLocalPvp() ? '总手数' : '你的手数';
+        moveMetricEl.textContent = `${isLocalPvp() ? history.length : humanMoveCount} 手`;
       }
 
       function setStatus(title, text, tone) {
@@ -1262,15 +1629,33 @@
 
       function updateTurnStatus() {
         if (gameOver) return;
+        const variant = activeRuleVariant();
+        if (isLocalPvp()) {
+          const isBlackTurn = turn === 'black';
+          setStatus(
+            isBlackTurn ? '轮到黑棋' : '轮到白棋',
+            `双人同屏，${isBlackTurn ? '黑棋' : '白棋'}落子`,
+            isBlackTurn ? 'human' : 'ai'
+          );
+          return;
+        }
+
         if (turn === 'white') {
           const profile = activeConfig();
-          setStatus('AI 思考中', `${profile.opponent}正在计算落点`, 'ai');
+          const text = variant === 'anti'
+            ? '正在规避成五并寻找反制落点'
+            : `${profile.opponent}正在计算落点`;
+          setStatus('AI 思考中', text, 'ai');
           return;
         }
 
         if (mode === 'campaign') {
           const level = CAMPAIGN_LEVELS[selectedLevel];
           setStatus('轮到你了', `三星目标：${level.par} 手内取胜`, 'human');
+        } else if (variant === 'anti') {
+          setStatus('轮到你了', '反五子棋：避免自己成五，并让对手先成五', 'human');
+        } else if (variant === 'renju') {
+          setStatus('轮到你了', '黑棋禁手生效，白棋不受限，四三可以胜', 'human');
         } else {
           const profile = DIFFICULTIES[selectedDifficulty];
           setStatus('轮到你了', `${profile.label}难度，你执黑先行`, 'human');
@@ -1278,15 +1663,170 @@
       }
 
       function updateControls() {
-        const canPlay = !gameOver && turn === 'black';
-        const canUndo = !gameOver && history.some((move) => move.player === 'black');
+        const playableTurn = isLocalPvp() ? (turn === 'black' || turn === 'white') : turn === 'black';
+        const canPlay = !replayMode && !gameOver && playableTurn;
+        const canUndo = !replayMode && !gameOver && getUndoMoveCount() > 0;
         hintBtn.disabled = !canPlay;
         undoBtn.disabled = !canUndo;
+        updateReplayControls();
       }
 
       function clearHint() {
         if (hintIdx >= 0) cells[hintIdx].classList.remove('hint');
         hintIdx = -1;
+      }
+
+      function clearForbiddenMark() {
+        if (forbiddenMarkIdx >= 0) cells[forbiddenMarkIdx].classList.remove('forbidden');
+        forbiddenMarkIdx = -1;
+      }
+
+      function updateSoundUI() {
+        soundBtn.classList.toggle('is-muted', !soundEnabled);
+        soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+        soundBtn.title = soundEnabled ? '关闭落子音效' : '开启落子音效';
+        soundLabel.textContent = soundEnabled ? '音效开' : '已静音';
+      }
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) ensureAudioContext();
+        updateSoundUI();
+      }
+
+      function ensureAudioContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioContext) audioContext = new AudioContextClass();
+        if (audioContext.state === 'suspended') audioContext.resume();
+        return audioContext;
+      }
+
+      function playStoneSound(player) {
+        if (!soundEnabled) return;
+        const context = ensureAudioContext();
+        if (!context) return;
+
+        const now = context.currentTime;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(player === 'white' ? 610 : 760, now);
+        oscillator.frequency.exponentialRampToValueAtTime(player === 'white' ? 320 : 390, now + 0.065);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.085, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.072);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.075);
+      }
+
+      function clearVisualBoard() {
+        for (let idx = 0; idx < cells.length; idx++) {
+          cells[idx].className = STAR_POINTS.has(idx) ? 'cell star-point' : 'cell';
+        }
+      }
+
+      function renderLiveBoard() {
+        clearVisualBoard();
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (board[r][c]) cells[r * SIZE + c].classList.add(board[r][c]);
+          }
+        }
+        if (lastMoveIdx >= 0) cells[lastMoveIdx].classList.add('last-move');
+        if (gameOver) {
+          for (const idx of winningLineIndices) cells[idx].classList.add('winning');
+        }
+      }
+
+      function getPreplacedStones() {
+        if (mode !== 'campaign') return [];
+        return CAMPAIGN_LEVELS[selectedLevel].preplaced;
+      }
+
+      function renderReplayPosition(position) {
+        clearVisualBoard();
+        for (const [r, c] of getPreplacedStones()) {
+          cells[r * SIZE + c].classList.add('white');
+        }
+        for (let i = 0; i < position; i++) {
+          const move = history[i];
+          cells[move.idx].classList.add(move.player);
+        }
+        if (position > 0) cells[history[position - 1].idx].classList.add('last-move');
+      }
+
+      function updateReplayControls() {
+        const total = history.length;
+        replayPrevBtn.disabled = total === 0 || (replayMode && replayCursor <= 0);
+        replayNextBtn.disabled = !replayMode;
+        replayCurrentBtn.disabled = !replayMode;
+
+        if (!replayMode) {
+          replayInfo.innerHTML = `<strong>棋谱</strong> · 共 ${total} 手`;
+          return;
+        }
+        if (replayCursor === 0) {
+          replayInfo.innerHTML = `<strong>复盘</strong> · 开局 / 共 ${total} 手`;
+          return;
+        }
+        const move = history[replayCursor - 1];
+        const color = move.player === 'black' ? '黑棋' : '白棋';
+        replayInfo.innerHTML = `<strong>复盘</strong> · 第 ${replayCursor}/${total} 手 · ${color} (${move.r + 1}, ${move.c + 1})`;
+      }
+
+      function stepReplay(delta) {
+        if (!history.length) return;
+        if (!replayMode) {
+          if (delta < 0) enterReplay(history.length - 1);
+          return;
+        }
+
+        const nextPosition = replayCursor + delta;
+        if (nextPosition >= history.length) {
+          returnToCurrent();
+          return;
+        }
+        if (nextPosition < 0) return;
+        replayCursor = nextPosition;
+        renderReplayPosition(replayCursor);
+        updateReplayControls();
+      }
+
+      function enterReplay(position) {
+        if (!history.length || position < 0 || position >= history.length) return;
+        if (aiTimer) {
+          clearTimeout(aiTimer);
+          aiTimer = null;
+        }
+        clearHint();
+        clearForbiddenMark();
+        replayReturnResultVisible = !resultCard.hidden;
+        resultCard.hidden = true;
+        replayMode = true;
+        replayCursor = position;
+        boardFrame.classList.add('is-replay');
+        renderReplayPosition(position);
+        updateControls();
+      }
+
+      function returnToCurrent() {
+        if (!replayMode) return;
+        replayMode = false;
+        replayCursor = history.length;
+        boardFrame.classList.remove('is-replay');
+        renderLiveBoard();
+        resultCard.hidden = !(replayReturnResultVisible && gameOver);
+        replayReturnResultVisible = false;
+        updateControls();
+        resumeAiIfNeeded();
+      }
+
+      function resumeAiIfNeeded() {
+        if (replayMode || gameOver || isLocalPvp() || turn !== 'white' || aiTimer) return;
+        aiTimer = setTimeout(aiMove, activeConfig().delay);
       }
 
       function clearBoard() {
@@ -1311,6 +1851,7 @@
           if (lastMoveIdx >= 0) cells[lastMoveIdx].classList.remove('last-move');
           lastMoveIdx = idx;
           cell.classList.add('last-move');
+          playStoneSound(player);
         }
       }
 
@@ -1319,8 +1860,14 @@
           clearTimeout(aiTimer);
           aiTimer = null;
         }
+        clearForbiddenMark();
         clearBoard();
+        boardFrame.classList.remove('is-replay');
         history = [];
+        replayMode = false;
+        replayCursor = 0;
+        replayReturnResultVisible = false;
+        winningLineIndices = [];
         placedCount = 0;
         humanMoveCount = 0;
         lastMoveIdx = -1;
@@ -1343,60 +1890,77 @@
         renderCampaignUI();
       }
 
-      function getWinningLine(row, col, player) {
-        for (const [dr, dc] of DIRECTIONS) {
-          const line = [row * SIZE + col];
-          for (let sign = -1; sign <= 1; sign += 2) {
-            const segment = [];
-            for (let step = 1; step < 5; step++) {
-              const r = row + dr * step * sign;
-              const c = col + dc * step * sign;
-              if (r < 0 || r >= SIZE || c < 0 || c >= SIZE || board[r][c] !== player) break;
-              segment.push(r * SIZE + c);
-            }
-            if (sign === -1) line.unshift(...segment.reverse());
-            else line.push(...segment);
-          }
-          if (line.length >= 5) return line;
-        }
-        return null;
+      function playerCode(player) {
+        if (player === 'black') return BLACK;
+        if (player === 'white') return WHITE;
+        throw new Error(`未知落子方：${player}`);
+      }
+
+      function evaluateBoardPlacement(idx, player) {
+        const state = boardToState();
+        if (state[idx] !== EMPTY) throw new Error(`落点 ${idx} 已被占用`);
+        const code = playerCode(player);
+        state[idx] = code;
+        return classifyPlacedMove(state, idx, code, activeRuleVariant());
+      }
+
+      function showForbiddenMove(idx, forbiddenType) {
+        const info = FORBIDDEN_INFO[forbiddenType];
+        if (!info) throw new Error(`未知禁手类型：${forbiddenType}`);
+        clearForbiddenMark();
+        forbiddenMarkIdx = idx;
+        cells[idx].classList.add('forbidden');
+        setStatus(`禁手 · ${info.title}`, `${info.text}，本次落子已拒绝`, 'lose');
       }
 
       function handleCellClick(event) {
-        if (gameOver || turn !== 'black') return;
+        if (replayMode || gameOver) return;
+        if (!isLocalPvp() && turn !== 'black') return;
         const cell = event.currentTarget;
         const row = Number(cell.dataset.row);
         const col = Number(cell.dataset.col);
         const idx = row * SIZE + col;
         if (board[row][col]) return;
+        clearForbiddenMark();
 
-        clearHint();
-        placeStone(row, col, 'black', true);
-        history.push({ idx, player: 'black' });
-        placedCount++;
-        humanMoveCount++;
-        updateMetrics();
-
-        const line = getWinningLine(row, col, 'black');
-        if (line) {
-          finishGame('human', line);
+        const player = turn;
+        const decision = evaluateBoardPlacement(idx, player);
+        if (!decision.legal) {
+          if (decision.forbiddenType) showForbiddenMove(idx, decision.forbiddenType);
           return;
         }
 
-        if (placedCount === SIZE * SIZE) {
+        clearHint();
+        placeStone(row, col, player, true);
+        history.push({ idx, r: row, c: col, player });
+        placedCount++;
+        if (player === 'black') humanMoveCount++;
+        updateMetrics();
+
+        if (decision.result === 'win') {
+          finishGame(player, decision.line);
+          return;
+        }
+        if (decision.result === 'loss') {
+          finishGame(player === 'black' ? 'white' : 'black', decision.line);
+          return;
+        }
+        if (decision.result === 'draw') {
           finishGame('draw');
           return;
         }
 
-        turn = 'white';
+        turn = player === 'black' ? 'white' : 'black';
         updateTurnStatus();
         updateControls();
-        aiTimer = setTimeout(aiMove, activeConfig().delay);
+        if (!isLocalPvp() && turn === 'white') {
+          aiTimer = setTimeout(aiMove, activeConfig().delay);
+        }
       }
 
       function aiMove() {
         aiTimer = null;
-        if (gameOver || turn !== 'white') return;
+        if (replayMode || gameOver || isLocalPvp() || turn !== 'white') return;
 
         const config = activeConfig();
         const move = chooseBestMove(config);
@@ -1407,17 +1971,23 @@
 
         const { r, c } = move;
         const idx = r * SIZE + c;
+        if (board[r][c]) throw new Error(`AI 选择了已占用落点：(${r + 1}, ${c + 1})`);
+        const decision = evaluateBoardPlacement(idx, 'white');
+        if (!decision.legal) throw new Error(`AI 生成了非法落子：${decision.forbiddenType || idx}`);
         placeStone(r, c, 'white', true);
-        history.push({ idx, player: 'white' });
+        history.push({ idx, r, c, player: 'white' });
         placedCount++;
+        updateMetrics();
 
-        const line = getWinningLine(r, c, 'white');
-        if (line) {
-          finishGame('ai', line);
+        if (decision.result === 'win') {
+          finishGame('white', decision.line);
           return;
         }
-
-        if (placedCount === SIZE * SIZE) {
+        if (decision.result === 'loss') {
+          finishGame('black', decision.line);
+          return;
+        }
+        if (decision.result === 'draw') {
           finishGame('draw');
           return;
         }
@@ -1427,7 +1997,7 @@
         updateControls();
       }
 
-      function finishGame(outcome, winningLine = []) {
+      function finishGame(winner, winningLine = []) {
         gameOver = true;
         turn = null;
         if (aiTimer) {
@@ -1435,52 +2005,85 @@
           aiTimer = null;
         }
         clearHint();
+        clearForbiddenMark();
+        winningLineIndices = winningLine.slice();
         for (const idx of winningLine) cells[idx].classList.add('winning');
         updateControls();
 
-        if (outcome === 'human') {
-          if (mode === 'campaign') {
+        if (winner === 'draw') {
+          setStatus('握手言和', '棋盘已满，这一局平分秋色', 'human');
+          showResult({
+            kicker: '对局结束',
+            title: '和棋',
+            text: '棋盘已经落满，双方未分胜负。',
+            primary: { label: '再来一局', action: newGame }
+          });
+          return;
+        }
+
+        if (mode === 'campaign') {
+          if (winner === 'black') {
             finishCampaignWin();
-          } else {
-            const profile = DIFFICULTIES[selectedDifficulty];
-            setStatus('黑棋获胜', `${humanMoveCount} 手连成五子，战胜${profile.opponent}`, 'win');
-            showResult({
-              kicker: '对局胜利',
-              title: '五子连珠',
-              text: `你用 ${humanMoveCount} 手战胜了${profile.opponent}。`,
-              primary: { label: '再来一局', action: newGame }
-            });
+            return;
           }
-          return;
-        }
-
-        if (outcome === 'ai') {
           const opponent = activeOpponentName();
-          if (mode === 'campaign') {
-            setStatus('挑战失败', '白棋抢先连成五子，重新调整落点', 'lose');
-            showResult({
-              kicker: '闯关失利',
-              title: '差一步',
-              text: `${opponent}抢先连成五子。观察防线，再次挑战。`,
-              primary: { label: '重新挑战', action: newGame }
-            });
-          } else {
-            setStatus('白棋获胜', `${opponent}完成五连，本局结束`, 'lose');
-            showResult({
-              kicker: '对局结束',
-              title: '白棋五连',
-              text: `${opponent}抢先连成五子，换个落点再战。`,
-              primary: { label: '再来一局', action: newGame }
-            });
-          }
+          setStatus('挑战失败', '白棋抢先连成五子，重新调整落点', 'lose');
+          showResult({
+            kicker: '闯关失利',
+            title: '差一步',
+            text: `${opponent}抢先连成五子。观察防线，再次挑战。`,
+            primary: { label: '重新挑战', action: newGame }
+          });
           return;
         }
 
-        setStatus('握手言和', '棋盘已满，这一局平分秋色', 'human');
+        const profile = activeConfig();
+        const opponent = profile.opponent;
+        const variant = activeRuleVariant();
+
+        if (isLocalPvp()) {
+          const winnerName = winner === 'black' ? '黑棋' : '白棋';
+          setStatus(`${winnerName}获胜`, `${history.length} 手连成五子，本局结束`, 'win');
+          showResult({
+            kicker: '双人同屏',
+            title: `${winnerName}五连`,
+            text: `${winnerName}率先完成五连，本局获胜。`,
+            primary: { label: '再来一局', action: newGame }
+          });
+          return;
+        }
+
+        if (variant === 'anti') {
+          const winnerName = winner === 'black' ? '黑棋' : '白棋';
+          const loserName = winner === 'black' ? '白棋' : '黑棋';
+          const humanWon = winner === 'black';
+          setStatus(`${winnerName}获胜 · 反五`, `${loserName}率先形成五连，按规则判负`, humanWon ? 'win' : 'lose');
+          showResult({
+            kicker: '反五子棋',
+            title: `${winnerName}胜出`,
+            text: `${loserName}率先连成五子，按反五子棋规则判负。`,
+            primary: { label: '再来一局', action: newGame }
+          });
+          return;
+        }
+
+        if (winner === 'black') {
+          const ruleText = variant === 'renju' ? '在禁手规则下合法连成五子' : '连成五子';
+          setStatus('黑棋获胜', `${humanMoveCount} 手${ruleText}，战胜${opponent}`, 'win');
+          showResult({
+            kicker: '对局胜利',
+            title: '五子连珠',
+            text: `你用 ${humanMoveCount} 手战胜了${opponent}${variant === 'renju' ? '，全程遵守禁手规则' : ''}。`,
+            primary: { label: '再来一局', action: newGame }
+          });
+          return;
+        }
+
+        setStatus('白棋获胜', `${opponent}完成五连，本局结束`, 'lose');
         showResult({
           kicker: '对局结束',
-          title: '和棋',
-          text: '棋盘已经落满，双方未分胜负。',
+          title: '白棋五连',
+          text: `${opponent}抢先连成五子，换个落点再战。`,
           primary: { label: '再来一局', action: newGame }
         });
       }
@@ -1542,19 +2145,30 @@
         resultSecondaryAction = null;
       }
 
+      function getUndoMoveCount() {
+        if (!history.length) return 0;
+        if (!isLocalPvp() && !history.some((move) => move.player === 'black')) return 0;
+        const last = history[history.length - 1];
+        if (last.player === 'white') return Math.min(2, history.length);
+        return 1;
+      }
+
       function undoMove() {
-        if (gameOver || !history.some((move) => move.player === 'black')) return;
+        if (replayMode || gameOver) return;
+        const undoCount = getUndoMoveCount();
+        if (undoCount === 0) return;
         if (aiTimer) {
           clearTimeout(aiTimer);
           aiTimer = null;
         }
         clearHint();
+        clearForbiddenMark();
 
-        if (history.length && history[history.length - 1].player === 'white') removeLastMove();
-        if (history.length && history[history.length - 1].player === 'black') removeLastMove();
+        for (let i = 0; i < undoCount; i++) removeLastMove();
 
         lastMoveIdx = history.length ? history[history.length - 1].idx : -1;
-        if (lastMoveIdx >= 0) cells[lastMoveIdx].classList.add('last-move');
+        winningLineIndices = [];
+        renderLiveBoard();
 
         turn = 'black';
         gameOver = false;
@@ -1566,8 +2180,8 @@
 
       function removeLastMove() {
         const move = history.pop();
-        if (!move) return;
-        const { r, c } = idxToMove(move.idx);
+        if (!move) throw new Error('棋谱为空，无法移除落子');
+        const { r, c } = move;
         board[r][c] = null;
         cells[move.idx].classList.remove('black', 'white', 'last-move', 'winning', 'hint');
         placedCount = Math.max(0, placedCount - 1);
@@ -1575,30 +2189,49 @@
       }
 
       function showHint() {
-        if (gameOver || turn !== 'black') return;
+        if (replayMode || gameOver) return;
+        if (!isLocalPvp() && turn !== 'black') return;
         const idx = chooseHintMove();
         if (idx < 0) return;
+        clearForbiddenMark();
         clearHint();
         hintIdx = idx;
         cells[idx].classList.add('hint');
-        setStatus('落点建议', '高亮位置兼顾进攻与防线', 'human');
+        const variant = activeRuleVariant();
+        if (isLocalPvp()) {
+          setStatus('落点建议', `为${turn === 'black' ? '黑棋' : '白棋'}高亮推荐落点`, 'human');
+        } else if (variant === 'anti') {
+          setStatus('安全落点', '高亮位置避开立即成五，并兼顾反制', 'human');
+        } else if (variant === 'renju') {
+          setStatus('合法落点', '已排除黑棋禁手，兼顾进攻与防线', 'human');
+        } else {
+          setStatus('落点建议', '高亮位置兼顾进攻与防线', 'human');
+        }
       }
 
       function chooseHintMove() {
         const state = boardToState();
-        const candidates = getCandidateMoves(state, HUMAN_PLAYER, 12, 1.06);
+        const variant = activeRuleVariant();
+        const player = isLocalPvp() && turn === 'white' ? WHITE : BLACK;
+        const opponent = player === BLACK ? WHITE : BLACK;
+        const candidates = getCandidateMoves(state, player, 12, 1.06, variant);
         if (!candidates.length) return firstEmptyIndex(state);
 
-        const humanWins = findWinningMoves(state, HUMAN_PLAYER);
+        if (variant === 'anti') {
+          const safe = candidates.filter((move) => !moveMakesFive(state, move.idx, player));
+          return (safe[0] || candidates[0]).idx;
+        }
+
+        const humanWins = findWinningMoves(state, player, variant);
         if (humanWins.length) return humanWins[0];
 
-        const aiWins = findWinningMoves(state, AI_PLAYER);
+        const aiWins = findWinningMoves(state, opponent, variant);
         if (aiWins.length) return pickBlockingMove(candidates, aiWins);
 
-        const humanDouble = findDoubleThreatMove(state, HUMAN_PLAYER, 16);
+        const humanDouble = findDoubleThreatMove(state, player, 16, variant);
         if (humanDouble >= 0) return humanDouble;
 
-        const aiDouble = findDoubleThreatMove(state, AI_PLAYER, 16);
+        const aiDouble = findDoubleThreatMove(state, opponent, 16, variant);
         if (aiDouble >= 0) return aiDouble;
 
         return candidates[0].idx;
@@ -1639,132 +2272,371 @@
         return false;
       }
 
-      function wouldWin(state, idx, player) {
+      function getConnectedLineIndices(state, idx, player, direction) {
+        if (state[idx] !== player) throw new Error(`连珠扫描起点 ${idx} 不属于指定落子方`);
+        const [dr, dc] = direction;
         const row = Math.floor(idx / SIZE);
         const col = idx % SIZE;
-        for (const [dr, dc] of DIRECTIONS) {
-          let count = 1;
-          for (let sign = -1; sign <= 1; sign += 2) {
-            for (let step = 1; step < 5; step++) {
-              const r = row + dr * step * sign;
-              const c = col + dc * step * sign;
-              if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
-              if (state[r * SIZE + c] === player) count++;
-              else break;
-            }
-          }
-          if (count >= 5) return true;
+        const negative = [];
+        const positive = [];
+
+        for (let step = 1; step < SIZE; step++) {
+          const r = row - dr * step;
+          const c = col - dc * step;
+          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
+          const next = r * SIZE + c;
+          if (state[next] !== player) break;
+          negative.push(next);
+        }
+        for (let step = 1; step < SIZE; step++) {
+          const r = row + dr * step;
+          const c = col + dc * step;
+          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
+          const next = r * SIZE + c;
+          if (state[next] !== player) break;
+          positive.push(next);
+        }
+        return negative.reverse().concat([idx], positive);
+      }
+
+      function probePlacement(state, idx, player, callback) {
+        if (state[idx] !== EMPTY) throw new Error(`无法探测已占用落点 ${idx}`);
+        state[idx] = player;
+        try {
+          return callback();
+        } finally {
+          state[idx] = EMPTY;
+        }
+      }
+
+      function getFiveLineAfterPlacement(state, idx, player, exactOnly = false) {
+        for (const direction of DIRECTIONS) {
+          const line = getConnectedLineIndices(state, idx, player, direction);
+          if (exactOnly ? line.length === 5 : line.length >= 5) return line;
+        }
+        return null;
+      }
+
+      function hasFiveAfterPlacement(state, idx, player) {
+        return getFiveLineAfterPlacement(state, idx, player) !== null;
+      }
+
+      function hasOverlineAfterPlacement(state, idx, player) {
+        for (const direction of DIRECTIONS) {
+          if (getConnectedLineIndices(state, idx, player, direction).length >= 6) return true;
         }
         return false;
       }
 
-      function scorePoint(state, idx, player) {
-        state[idx] = player;
-        const row = Math.floor(idx / SIZE);
-        const col = idx % SIZE;
-        const fourDirection = [false, false, false, false];
-        const openThreeDirection = [false, false, false, false];
-        let score = 0;
-
-        for (const wid of POINT_WINDOWS[idx]) {
-          const window = WINDOWS[wid];
-          let own = 0;
-          let blocked = false;
-          for (let i = 0; i < 5; i++) {
-            const value = state[window[i]];
-            if (value === player) own++;
-            else if (value !== 0) {
-              blocked = true;
-              break;
-            }
-          }
-          if (blocked) continue;
-          score += POINT_WINDOW_SCORE[own];
-          if (own === 4) fourDirection[WINDOW_DIRECTION[wid]] = true;
-        }
-
-        for (let d = 0; d < DIRECTIONS.length; d++) {
-          const [dr, dc] = DIRECTIONS[d];
-          let count = 1;
-          for (let sign = -1; sign <= 1; sign += 2) {
-            for (let step = 1; step <= 4; step++) {
-              const r = row + dr * step * sign;
-              const c = col + dc * step * sign;
-              if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
-              if (state[r * SIZE + c] === player) count++;
-              else break;
-            }
-          }
-
-          let openEnds = 0;
-          for (let sign = -1; sign <= 1; sign += 2) {
-            for (let step = 1; step <= 4; step++) {
-              const r = row + dr * step * sign;
-              const c = col + dc * step * sign;
-              if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
-              const value = state[r * SIZE + c];
-              if (value === player) continue;
-              if (value === 0) openEnds++;
-              break;
-            }
-          }
-
-          if (count >= 5) {
-            score += WIN_SCORE;
-          } else if (count === 4) {
-            if (openEnds === 2) {
-              score += 1000000;
-              fourDirection[d] = true;
-            } else if (openEnds === 1) {
-              score += 120000;
-              fourDirection[d] = true;
-            }
-          } else if (count === 3) {
-            if (openEnds === 2) {
-              score += 15000;
-              openThreeDirection[d] = true;
-            } else if (openEnds === 1) {
-              score += 1500;
-            }
-          } else if (count === 2) {
-            if (openEnds === 2) score += 400;
-            else if (openEnds === 1) score += 50;
-          }
-        }
-
-        const fours = fourDirection.filter(Boolean).length;
-        const openThrees = openThreeDirection.filter(Boolean).length;
-        if (fours >= 2) score += 1000000;
-        else if (fours === 1 && openThrees >= 1) score += 900000;
-        else if (openThrees >= 2) score += 500000;
-
-        state[idx] = 0;
-        return score;
+      function moveMakesFive(state, idx, player) {
+        return probePlacement(state, idx, player, () => hasFiveAfterPlacement(state, idx, player));
       }
 
-      function getCandidateMoves(state, player, limit, defenseWeight = 1.05) {
-        const opponent = player === AI_PLAYER ? HUMAN_PLAYER : AI_PLAYER;
+      function countFourDirectionsAfterPlacement(state, idx) {
+        if (state[idx] !== BLACK) throw new Error(`四分析起点 ${idx} 没有黑棋`);
+        let fourDirections = 0;
+
+        for (const direction of DIRECTIONS) {
+          const [dr, dc] = direction;
+          const row = Math.floor(idx / SIZE);
+          const col = idx % SIZE;
+          let createsFour = false;
+
+          for (let step = -4; step <= 4 && !createsFour; step++) {
+            if (step === 0) continue;
+            const r = row + dr * step;
+            const c = col + dc * step;
+            if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
+            const winIdx = r * SIZE + c;
+            if (state[winIdx] !== EMPTY) continue;
+
+            probePlacement(state, winIdx, BLACK, () => {
+              const line = getConnectedLineIndices(state, winIdx, BLACK, direction);
+              if (line.length === 5 && line.includes(idx)) createsFour = true;
+            });
+          }
+          if (createsFour) fourDirections++;
+        }
+        return fourDirections;
+      }
+
+      function hasOpenThreeDirectionAfterPlacement(state, idx, direction) {
+        if (state[idx] !== BLACK) throw new Error(`三分析起点 ${idx} 没有黑棋`);
+        const [dr, dc] = direction;
+        const row = Math.floor(idx / SIZE);
+        const col = idx % SIZE;
+
+        for (let step = -4; step <= 4; step++) {
+          if (step === 0) continue;
+          const r = row + dr * step;
+          const c = col + dc * step;
+          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
+          const extensionIdx = r * SIZE + c;
+          if (state[extensionIdx] !== EMPTY) continue;
+
+          const usableExtension = probePlacement(state, extensionIdx, BLACK, () => {
+            if (hasOverlineAfterPlacement(state, extensionIdx, BLACK)) return false;
+            const line = getConnectedLineIndices(state, extensionIdx, BLACK, direction);
+            if (line.length !== 4 || !line.includes(idx)) return false;
+
+            const startIdx = line[0];
+            const endIdx = line[line.length - 1];
+            const startR = Math.floor(startIdx / SIZE);
+            const startC = startIdx % SIZE;
+            const endR = Math.floor(endIdx / SIZE);
+            const endC = endIdx % SIZE;
+            const beforeR = startR - dr;
+            const beforeC = startC - dc;
+            const afterR = endR + dr;
+            const afterC = endC + dc;
+            if (beforeR < 0 || beforeR >= SIZE || beforeC < 0 || beforeC >= SIZE) return false;
+            if (afterR < 0 || afterR >= SIZE || afterC < 0 || afterC >= SIZE) return false;
+            if (state[beforeR * SIZE + beforeC] !== EMPTY) return false;
+            if (state[afterR * SIZE + afterC] !== EMPTY) return false;
+
+            return countFourDirectionsAfterPlacement(state, extensionIdx) < 2;
+          });
+          if (usableExtension) return true;
+        }
+        return false;
+      }
+
+      function getForbiddenTypeAfterPlacement(state, idx) {
+        if (state[idx] !== BLACK) throw new Error(`禁手分析起点 ${idx} 没有黑棋`);
+        if (hasOverlineAfterPlacement(state, idx, BLACK)) return 'overline';
+        if (getFiveLineAfterPlacement(state, idx, BLACK, true)) return null;
+
+        if (countFourDirectionsAfterPlacement(state, idx) >= 2) return 'double-four';
+
+        let openThreeDirections = 0;
+        for (const direction of DIRECTIONS) {
+          if (hasOpenThreeDirectionAfterPlacement(state, idx, direction)) {
+            openThreeDirections++;
+            if (openThreeDirections >= 2) return 'double-three';
+          }
+        }
+        return null;
+      }
+
+      function isPlacementLegal(state, idx, player, variant) {
+        if (state[idx] !== EMPTY) return false;
+        if (variant !== 'renju' || player !== BLACK) return true;
+        return probePlacement(state, idx, BLACK, () => getForbiddenTypeAfterPlacement(state, idx) === null);
+      }
+
+      function classifyPlacedMove(state, idx, player, variant) {
+        if (state[idx] !== player) throw new Error(`落点 ${idx} 尚未放置指定棋子`);
+        const renjuBlack = variant === 'renju' && player === BLACK;
+        if (renjuBlack) {
+          const forbiddenType = getForbiddenTypeAfterPlacement(state, idx);
+          if (forbiddenType) {
+            return {
+              legal: false,
+              forbiddenType,
+              result: null,
+              line: [],
+              winner: null
+            };
+          }
+        }
+
+        const exactOnly = renjuBlack;
+        const line = getFiveLineAfterPlacement(state, idx, player, exactOnly);
+        if (line) {
+          if (variant === 'anti') {
+            return {
+              legal: true,
+              forbiddenType: null,
+              result: 'loss',
+              line,
+              winner: player === BLACK ? WHITE : BLACK
+            };
+          }
+          return {
+            legal: true,
+            forbiddenType: null,
+            result: 'win',
+            line,
+            winner: player
+          };
+        }
+
+        let full = true;
+        for (let i = 0; i < state.length; i++) {
+          if (state[i] === EMPTY) {
+            full = false;
+            break;
+          }
+        }
+        if (full) {
+          return {
+            legal: true,
+            forbiddenType: null,
+            result: 'draw',
+            line: [],
+            winner: null
+          };
+        }
+
+        return {
+          legal: true,
+          forbiddenType: null,
+          result: null,
+          line: [],
+          winner: null
+        };
+      }
+
+      function terminalScore(decision, mover) {
+        if (decision.result === 'draw') return 0;
+        if (decision.result === 'win') return mover === AI_PLAYER ? WIN_SCORE : -WIN_SCORE;
+        if (decision.result === 'loss') return mover === AI_PLAYER ? -WIN_SCORE : WIN_SCORE;
+        throw new Error(`无法为 ${decision.result} 结果计算终局分`);
+      }
+
+      function scorePoint(state, idx, player) {
+        if (state[idx] !== EMPTY) throw new Error(`评分落点 ${idx} 已被占用`);
+        state[idx] = player;
+        try {
+          const row = Math.floor(idx / SIZE);
+          const col = idx % SIZE;
+          const fourDirection = [false, false, false, false];
+          const openThreeDirection = [false, false, false, false];
+          let score = 0;
+
+          for (const wid of POINT_WINDOWS[idx]) {
+            const window = WINDOWS[wid];
+            let own = 0;
+            let blocked = false;
+            for (let i = 0; i < 5; i++) {
+              const value = state[window[i]];
+              if (value === player) own++;
+              else if (value !== 0) {
+                blocked = true;
+                break;
+              }
+            }
+            if (blocked) continue;
+            score += POINT_WINDOW_SCORE[own];
+            if (own === 4) fourDirection[WINDOW_DIRECTION[wid]] = true;
+          }
+
+          for (let d = 0; d < DIRECTIONS.length; d++) {
+            const [dr, dc] = DIRECTIONS[d];
+            let count = 1;
+            for (let sign = -1; sign <= 1; sign += 2) {
+              for (let step = 1; step <= 4; step++) {
+                const r = row + dr * step * sign;
+                const c = col + dc * step * sign;
+                if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
+                if (state[r * SIZE + c] === player) count++;
+                else break;
+              }
+            }
+
+            let openEnds = 0;
+            for (let sign = -1; sign <= 1; sign += 2) {
+              for (let step = 1; step <= 4; step++) {
+                const r = row + dr * step * sign;
+                const c = col + dc * step * sign;
+                if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
+                const value = state[r * SIZE + c];
+                if (value === player) continue;
+                if (value === 0) openEnds++;
+                break;
+              }
+            }
+
+            if (count >= 5) {
+              score += WIN_SCORE;
+            } else if (count === 4) {
+              if (openEnds === 2) {
+                score += 1000000;
+                fourDirection[d] = true;
+              } else if (openEnds === 1) {
+                score += 120000;
+                fourDirection[d] = true;
+              }
+            } else if (count === 3) {
+              if (openEnds === 2) {
+                score += 15000;
+                openThreeDirection[d] = true;
+              } else if (openEnds === 1) {
+                score += 1500;
+              }
+            } else if (count === 2) {
+              if (openEnds === 2) score += 400;
+              else if (openEnds === 1) score += 50;
+            }
+          }
+
+          const fours = fourDirection.filter(Boolean).length;
+          const openThrees = openThreeDirection.filter(Boolean).length;
+          if (fours >= 2) score += 1000000;
+          else if (fours === 1 && openThrees >= 1) score += 900000;
+          else if (openThrees >= 2) score += 500000;
+          return score;
+        } finally {
+          state[idx] = EMPTY;
+        }
+      }
+
+      function getCandidateMoves(state, player, limit, defenseWeight = 1.05, variant = activeRuleVariant()) {
+        if (!Number.isInteger(limit) || limit <= 0) throw new Error(`候选着法数量必须为正整数：${limit}`);
+        const opponent = player === BLACK ? WHITE : BLACK;
         const moves = [];
+
         for (let idx = 0; idx < SIZE * SIZE; idx++) {
-          if (state[idx] !== 0 || !hasNearbyStone(state, idx)) continue;
+          if (state[idx] !== EMPTY || !hasNearbyStone(state, idx)) continue;
+          if (!isPlacementLegal(state, idx, player, variant)) continue;
           const attack = scorePoint(state, idx, player);
-          const defense = scorePoint(state, idx, opponent);
+          const defense = isPlacementLegal(state, idx, opponent, variant)
+            ? scorePoint(state, idx, opponent)
+            : 0;
           const row = Math.floor(idx / SIZE);
           const col = idx % SIZE;
           const centerBonus = 14 - (Math.abs(row - 7) + Math.abs(col - 7));
-          moves.push({ idx, score: attack + defense * defenseWeight + centerBonus });
+          const score = variant === 'anti'
+            ? defense * defenseWeight - attack + centerBonus
+            : attack + defense * defenseWeight + centerBonus;
+          moves.push({ idx, score });
         }
         moves.sort((a, b) => b.score - a.score);
+
+        if (variant === 'anti') {
+          const safeMoves = moves.filter((move) => !moveMakesFive(state, move.idx, player));
+          if (safeMoves.length) return safeMoves.slice(0, limit);
+
+          if (moves.length) {
+            const known = new Set(moves.map((move) => move.idx));
+            const globalSafe = [];
+            for (let idx = 0; idx < SIZE * SIZE; idx++) {
+              if (state[idx] !== EMPTY || known.has(idx)) continue;
+              if (moveMakesFive(state, idx, player)) continue;
+              const row = Math.floor(idx / SIZE);
+              const col = idx % SIZE;
+              globalSafe.push({
+                idx,
+                score: 14 - (Math.abs(row - 7) + Math.abs(col - 7))
+              });
+            }
+            globalSafe.sort((a, b) => b.score - a.score);
+            if (globalSafe.length) return globalSafe.slice(0, limit);
+          }
+        }
+
         return moves.slice(0, limit);
       }
 
-      function findWinningMoves(state, player) {
+      function findWinningMoves(state, player, variant = activeRuleVariant()) {
         const wins = [];
         for (let idx = 0; idx < SIZE * SIZE; idx++) {
-          if (state[idx] !== 0 || !hasNearbyStone(state, idx)) continue;
-          state[idx] = player;
-          if (wouldWin(state, idx, player)) wins.push(idx);
-          state[idx] = 0;
+          if (state[idx] !== EMPTY || !hasNearbyStone(state, idx)) continue;
+          if (!isPlacementLegal(state, idx, player, variant)) continue;
+          probePlacement(state, idx, player, () => {
+            const decision = classifyPlacedMove(state, idx, player, variant);
+            if (decision.result === 'win') wins.push(idx);
+          });
         }
         return wins;
       }
@@ -1774,26 +2646,31 @@
         return direct ? direct.idx : winningMoves[0];
       }
 
-      function findDoubleThreatMove(state, player, limit = 18) {
-        const candidates = getCandidateMoves(state, player, limit, 1.05);
+      function findDoubleThreatMove(state, player, limit = 18, variant = activeRuleVariant()) {
+        if (variant === 'anti') throw new Error('反五子棋不能使用成五双威胁捷径');
+        const candidates = getCandidateMoves(state, player, limit, 1.05, variant);
         for (const candidate of candidates) {
           const idx = candidate.idx;
           state[idx] = player;
-          let winningReplies = 0;
-          for (let next = 0; next < SIZE * SIZE; next++) {
-            if (state[next] !== 0 || !hasNearbyStone(state, next)) continue;
-            state[next] = player;
-            if (wouldWin(state, next, player)) winningReplies++;
-            state[next] = 0;
-            if (winningReplies >= 2) break;
+          try {
+            if (classifyPlacedMove(state, idx, player, variant).result) continue;
+            let winningReplies = 0;
+            for (let next = 0; next < SIZE * SIZE; next++) {
+              if (state[next] !== EMPTY || !hasNearbyStone(state, next)) continue;
+              if (!isPlacementLegal(state, next, player, variant)) continue;
+              probePlacement(state, next, player, () => {
+                if (classifyPlacedMove(state, next, player, variant).result === 'win') winningReplies++;
+              });
+              if (winningReplies >= 2) return idx;
+            }
+          } finally {
+            state[idx] = EMPTY;
           }
-          state[idx] = 0;
-          if (winningReplies >= 2) return idx;
         }
         return -1;
       }
 
-      function evaluateBoard(state, config) {
+      function evaluateBoard(state, config, variant = activeRuleVariant()) {
         let aiScore = 0;
         let humanScore = 0;
         for (const window of WINDOWS) {
@@ -1808,27 +2685,31 @@
           if (ai) aiScore += WINDOW_EVAL_SCORE[ai];
           else if (human) humanScore += WINDOW_EVAL_SCORE[human];
         }
-        return aiScore - humanScore * (config.humanWeight || 1.08);
+        const humanWeight = config.humanWeight || 1.08;
+        return variant === 'anti'
+          ? humanScore - aiScore * humanWeight
+          : aiScore - humanScore * humanWeight;
       }
 
-      function minimax(state, depth, alpha, beta, maximizing, deadline, config) {
+      function minimax(state, depth, alpha, beta, maximizing, deadline, config, variant) {
         if (Date.now() >= deadline) {
           searchAborted = true;
-          return evaluateBoard(state, config);
+          return evaluateBoard(state, config, variant);
         }
-        if (depth === 0) return evaluateBoard(state, config);
+        if (depth === 0) return evaluateBoard(state, config, variant);
 
         const player = maximizing ? AI_PLAYER : HUMAN_PLAYER;
-        const moves = getCandidateMoves(state, player, config.branchLimit, config.defenseWeight);
-        if (!moves.length) return evaluateBoard(state, config);
+        const moves = getCandidateMoves(state, player, config.branchLimit, config.defenseWeight, variant);
+        if (!moves.length) return evaluateBoard(state, config, variant);
 
         if (maximizing) {
           let best = -Infinity;
           for (const move of moves) {
             state[move.idx] = player;
-            let score;
-            if (wouldWin(state, move.idx, player)) score = WIN_SCORE;
-            else score = minimax(state, depth - 1, alpha, beta, false, deadline, config);
+            const decision = classifyPlacedMove(state, move.idx, player, variant);
+            const score = decision.result
+              ? terminalScore(decision, player)
+              : minimax(state, depth - 1, alpha, beta, false, deadline, config, variant);
             state[move.idx] = 0;
             if (searchAborted) return best;
             if (score > best) best = score;
@@ -1841,9 +2722,10 @@
         let best = Infinity;
         for (const move of moves) {
           state[move.idx] = player;
-          let score;
-          if (wouldWin(state, move.idx, player)) score = -WIN_SCORE;
-          else score = minimax(state, depth - 1, alpha, beta, true, deadline, config);
+          const decision = classifyPlacedMove(state, move.idx, player, variant);
+          const score = decision.result
+            ? terminalScore(decision, player)
+            : minimax(state, depth - 1, alpha, beta, true, deadline, config, variant);
           state[move.idx] = 0;
           if (searchAborted) return best;
           if (score < best) best = score;
@@ -1853,7 +2735,7 @@
         return best;
       }
 
-      function searchBestMove(state, candidates, config) {
+      function searchBestMove(state, candidates, config, variant) {
         let bestIdx = candidates[0].idx;
         const deadline = Date.now() + config.searchTime;
 
@@ -1865,9 +2747,10 @@
 
           for (const move of candidates) {
             state[move.idx] = AI_PLAYER;
-            let score;
-            if (wouldWin(state, move.idx, AI_PLAYER)) score = WIN_SCORE;
-            else score = minimax(state, depth - 1, alpha, Infinity, false, deadline, config);
+            const decision = classifyPlacedMove(state, move.idx, AI_PLAYER, variant);
+            const score = decision.result
+              ? terminalScore(decision, AI_PLAYER)
+              : minimax(state, depth - 1, alpha, Infinity, false, deadline, config, variant);
             state[move.idx] = 0;
             if (searchAborted) break;
             if (score > iterationScore) {
@@ -1884,24 +2767,63 @@
         return bestIdx;
       }
 
-      function chooseBestMove(config) {
-        const state = boardToState();
-        const candidates = getCandidateMoves(state, AI_PLAYER, config.candidateLimit, config.defenseWeight);
-        if (!candidates.length) return idxToMove(firstEmptyIndex(state));
+      function chooseBestMove(config, sourceState = boardToState()) {
+        const state = new Int8Array(sourceState);
+        const variant = activeRuleVariant();
+        let candidates = getCandidateMoves(
+          state,
+          AI_PLAYER,
+          config.candidateLimit,
+          config.defenseWeight,
+          variant
+        );
+        if (!candidates.length) {
+          const emptyIdx = firstEmptyIndex(state);
+          return emptyIdx >= 0 ? idxToMove(emptyIdx) : null;
+        }
 
-        const aiWins = findWinningMoves(state, AI_PLAYER);
+        if (variant === 'anti') {
+          const safeCandidates = candidates.filter((move) => !moveMakesFive(state, move.idx, AI_PLAYER));
+          if (safeCandidates.length) {
+            candidates = safeCandidates;
+          } else {
+            for (let idx = 0; idx < SIZE * SIZE; idx++) {
+              if (state[idx] === EMPTY && !moveMakesFive(state, idx, AI_PLAYER)) {
+                return idxToMove(idx);
+              }
+            }
+          }
+
+          if (config.searchDepth === 0) {
+            const pool = candidates.slice(0, Math.min(config.randomPool, candidates.length));
+            return idxToMove(pool[Math.floor(Math.random() * pool.length)].idx);
+          }
+          return idxToMove(searchBestMove(state, candidates, config, variant));
+        }
+
+        const aiWins = findWinningMoves(state, AI_PLAYER, variant);
         if (aiWins.length) return idxToMove(aiWins[0]);
 
-        const humanWins = findWinningMoves(state, HUMAN_PLAYER);
+        const humanWins = findWinningMoves(state, HUMAN_PLAYER, variant);
         if (humanWins.length && Math.random() <= config.blockChance) {
           return idxToMove(pickBlockingMove(candidates, humanWins));
         }
 
         if (config.doubleThreat) {
-          const aiDoubleThreat = findDoubleThreatMove(state, AI_PLAYER, Math.min(18, config.candidateLimit + 4));
+          const aiDoubleThreat = findDoubleThreatMove(
+            state,
+            AI_PLAYER,
+            Math.min(18, config.candidateLimit + 4),
+            variant
+          );
           if (aiDoubleThreat >= 0) return idxToMove(aiDoubleThreat);
 
-          const humanDoubleThreat = findDoubleThreatMove(state, HUMAN_PLAYER, Math.min(18, config.candidateLimit + 4));
+          const humanDoubleThreat = findDoubleThreatMove(
+            state,
+            HUMAN_PLAYER,
+            Math.min(18, config.candidateLimit + 4),
+            variant
+          );
           if (humanDoubleThreat >= 0) return idxToMove(humanDoubleThreat);
         }
 
@@ -1910,7 +2832,7 @@
           return idxToMove(pool[Math.floor(Math.random() * pool.length)].idx);
         }
 
-        return idxToMove(searchBestMove(state, candidates, config));
+        return idxToMove(searchBestMove(state, candidates, config, variant));
       }
     })();
   </script>
