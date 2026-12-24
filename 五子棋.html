@@ -2,600 +2,1917 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <title>五子棋 - 你 vs AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>五子棋 · 对弈与闯关</title>
   <style>
-    body { 
-      font-family: Arial, sans-serif; 
-      background:#f3f0e9; 
-      display:flex; 
-      flex-direction:column;
-      align-items:center; 
-      justify-content:center; 
-      gap:12px;
-      height:100vh; 
-      margin:0;
+    :root {
+      --bg: #edf1ef;
+      --panel: #ffffff;
+      --ink: #172621;
+      --muted: #66756f;
+      --line: #d6dfdb;
+      --accent: #1f6f68;
+      --accent-dark: #174f4b;
+      --accent-soft: #e3f0ed;
+      --warm: #c47a30;
+      --danger: #b64d3e;
+      --gold: #d39a2c;
+      --board: #d8b274;
+      --board-line: #725233;
+      --board-edge: #503923;
+      --cell: clamp(18px, calc((100vw - 34px) / 15), 30px);
     }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    button:focus-visible,
+    .cell:focus-visible {
+      outline: 3px solid rgba(31, 111, 104, .38);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .game-shell {
+      width: min(960px, 100%);
+      padding: 24px 20px 34px;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-seal {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 28px;
+      line-height: 1;
+      box-shadow: 0 8px 18px rgba(31, 111, 104, .2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metrics {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .metric {
+      min-width: 94px;
+      padding: 7px 12px;
+      border-left: 2px solid var(--line);
+    }
+
+    .metric span,
+    .info-label {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 20px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .board-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .board-frame {
+      position: relative;
+      padding: 10px;
+      border: 1px solid #cbd5d1;
+      border-radius: 8px;
+      background: #f8f7f3;
+      box-shadow: 0 18px 45px rgba(23, 56, 49, .13);
+    }
+
     #board {
-      background:#d9b16c;
-      border:2px solid #5d4124;
-      border-radius:4px;
-      box-shadow:0 8px 20px rgba(0,0,0,.18);
-      display:grid;
-      grid-template-columns: repeat(15, 30px);
-      grid-template-rows: repeat(15, 30px);
-      overflow:hidden;
+      display: grid;
+      grid-template-columns: repeat(15, var(--cell));
+      grid-template-rows: repeat(15, var(--cell));
+      overflow: hidden;
+      border: 2px solid var(--board-edge);
+      border-radius: 4px;
+      background: var(--board);
     }
+
     .cell {
-      position:relative;
-      width:30px;
-      height:30px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      cursor:pointer;
-      user-select:none;
+      position: relative;
+      width: var(--cell);
+      height: var(--cell);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
     }
+
     .cell::before,
     .cell::after {
-      content:"";
-      position:absolute;
-      background:#6f4d2a;
+      content: "";
+      position: absolute;
+      z-index: 0;
+      background: var(--board-line);
+      pointer-events: none;
     }
+
     .cell::before {
-      left:0;
-      right:0;
-      top:50%;
-      height:1px;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
     }
+
     .cell::after {
-      top:0;
-      bottom:0;
-      left:50%;
-      width:1px;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
     }
-    .cell:nth-child(-n + 15)::after { top:50%; }
-    .cell:nth-child(n + 211)::after { bottom:50%; }
-    .cell:nth-child(15n + 1)::before { left:50%; }
-    .cell:nth-child(15n)::before { right:50%; }
+
+    .cell:nth-child(-n + 15)::after { top: 50%; }
+    .cell:nth-child(n + 211)::after { bottom: 50%; }
+    .cell:nth-child(15n + 1)::before { left: 50%; }
+    .cell:nth-child(15n)::before { right: 50%; }
+
     .cell:not(.black):not(.white):hover {
-      background:rgba(255,255,255,.22);
+      background: rgba(255, 255, 255, .22);
     }
+
+    .cell.hint {
+      background: rgba(31, 111, 104, .22);
+      box-shadow: inset 0 0 0 2px var(--accent);
+      z-index: 1;
+    }
+
+    .point-mark {
+      position: absolute;
+      z-index: 1;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--board-line);
+      pointer-events: none;
+    }
+
     .stone {
-      position:absolute;
-      inset:3px;
-      border-radius:50%;
-      z-index:1;
-      opacity:0;
-      transform:scale(.6);
-      transition:transform .12s ease, opacity .12s ease;
-      pointer-events:none;
+      position: absolute;
+      z-index: 2;
+      inset: 12%;
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(.62);
+      transition: transform .14s ease, opacity .14s ease;
+      pointer-events: none;
     }
+
     .cell.black .stone,
     .cell.white .stone {
-      opacity:1;
-      transform:scale(1);
+      opacity: 1;
+      transform: scale(1);
     }
+
     .cell.black .stone {
-      background:radial-gradient(circle at 35% 30%, #5a5a5a 0%, #161616 55%, #000 100%);
-      box-shadow:0 2px 4px rgba(0,0,0,.45);
+      background: radial-gradient(circle at 34% 28%, #606965 0%, #1a211f 56%, #030504 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .42);
     }
+
     .cell.white .stone {
-      background:radial-gradient(circle at 35% 30%, #fff 0%, #e8e5dd 62%, #c9c5bc 100%);
-      border:1px solid rgba(0,0,0,.25);
-      box-shadow:0 2px 4px rgba(0,0,0,.3);
+      border: 1px solid rgba(0, 0, 0, .24);
+      background: radial-gradient(circle at 34% 28%, #ffffff 0%, #ece9e1 62%, #c9c5bc 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .28);
     }
-    #status {
-      font-size:18px;
-      color:#222;
+
+    .cell.last-move .stone::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e06043;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .75);
     }
-    #reset {
-      padding:6px 12px;
-      font-size:14px;
+
+    .cell.winning .stone {
+      box-shadow: 0 0 0 2px #e06043, 0 0 15px rgba(224, 96, 67, .78);
+      animation: winPulse .8s ease-in-out infinite alternate;
+    }
+
+    @keyframes winPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.16); }
+    }
+
+    .status-bar {
+      width: calc(var(--cell) * 15 + 22px);
+      max-width: 100%;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      background: var(--panel);
+      transition: border-color .18s ease;
+    }
+
+    .status-bar[data-tone="ai"] { border-left-color: var(--warm); }
+    .status-bar[data-tone="win"] { border-left-color: var(--gold); }
+    .status-bar[data-tone="lose"] { border-left-color: var(--danger); }
+
+    .turn-dot {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      border: 1px solid rgba(0, 0, 0, .24);
+      border-radius: 50%;
+      background: #151b19;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .24);
+    }
+
+    .status-bar[data-tone="ai"] .turn-dot {
+      background: #f6f3eb;
+    }
+
+    .status-bar[data-tone="win"] .turn-dot {
+      background: var(--gold);
+    }
+
+    .status-bar[data-tone="lose"] .turn-dot {
+      background: var(--danger);
+    }
+
+    .status-copy {
+      min-width: 0;
+    }
+
+    .status-copy strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .status-copy span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .result-card {
+      position: absolute;
+      z-index: 10;
+      top: 50%;
+      left: 50%;
+      width: min(310px, 84%);
+      padding: 20px;
+      border: 1px solid rgba(23, 79, 75, .16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .95);
+      box-shadow: 0 20px 48px rgba(18, 39, 34, .24);
+      text-align: center;
+      transform: translate(-50%, -50%);
+      animation: resultIn .2s ease-out;
+      backdrop-filter: blur(8px);
+    }
+
+    @keyframes resultIn {
+      from { opacity: 0; transform: translate(-50%, -47%) scale(.97); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .result-kicker {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .result-card h2 {
+      margin: 6px 0 6px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .result-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .result-stars {
+      margin-top: 8px;
+      color: var(--gold);
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      min-height: 36px;
+      padding: 7px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .primary-btn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .primary-btn:hover { background: var(--accent-dark); }
+
+    .secondary-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .secondary-btn:hover { background: #f3f6f5; }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 16px 38px rgba(23, 56, 49, .09);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .panel-heading h2 {
+      margin: 4px 0 0;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 6px;
+      background: #edf3f1;
+    }
+
+    .mode-btn {
+      min-height: 36px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .mode-btn.is-active {
+      background: #fff;
+      color: var(--accent-dark);
+      box-shadow: 0 2px 7px rgba(20, 64, 58, .12);
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .difficulty-option {
+      min-height: 75px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .difficulty-option:hover {
+      border-color: #a7c6be;
+      background: #f8fbfa;
+    }
+
+    .difficulty-option.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .difficulty-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .difficulty-top strong {
+      font-size: 14px;
+    }
+
+    .difficulty-top small {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .difficulty-summary {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .campaign-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .campaign-progress strong {
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .level-btn {
+      position: relative;
+      min-height: 64px;
+      padding: 8px 6px 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .level-btn:hover:not(:disabled) {
+      border-color: #a7c6be;
+      background: #f8fbfa;
+    }
+
+    .level-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .level-btn:disabled {
+      cursor: not-allowed;
+      background: #f3f5f4;
+      color: #9aa6a1;
+    }
+
+    .level-number {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .level-name {
+      display: block;
+      margin-top: 3px;
+      overflow: hidden;
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .level-stars {
+      display: block;
+      height: 14px;
+      margin-top: 3px;
+      color: var(--gold);
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: 1px;
+    }
+
+    .level-lock {
+      display: block;
+      height: 14px;
+      margin-top: 3px;
+      color: #9aa6a1;
+      font-size: 10px;
+      line-height: 14px;
+    }
+
+    .level-detail {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .level-detail-tag {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .level-detail h3 {
+      margin: 4px 0 5px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .level-detail p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .level-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 11px;
+    }
+
+    .level-meta strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .panel-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .tool-btn {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      border-color: #a7c6be;
+      background: #f5faf8;
+    }
+
+    .tool-btn:disabled {
+      cursor: not-allowed;
+      color: #a7b1ad;
+      background: #f5f7f6;
+    }
+
+    .tool-btn svg {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    @media (max-width: 820px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel {
+        width: min(100%, calc(var(--cell) * 15 + 22px));
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .game-shell {
+        padding: 14px 10px 26px;
+      }
+
+      .masthead {
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .brand-seal {
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+      }
+
+      .brand h1 { font-size: 21px; }
+      .brand p { font-size: 11px; }
+
+      .metric {
+        min-width: auto;
+        padding: 5px 8px;
+      }
+
+      .metric strong { font-size: 12px; }
+
+      .board-frame {
+        padding: 7px;
+      }
+
+      .side-panel {
+        padding: 14px;
+      }
+
+      .result-card {
+        width: min(280px, 88%);
+        padding: 16px;
+      }
+
+      .result-card h2 { font-size: 21px; }
     }
   </style>
 </head>
 <body>
+  <main class="game-shell">
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">五</div>
+        <div>
+          <h1>五子棋</h1>
+          <p>一子落定，五连成局</p>
+        </div>
+      </div>
+      <div class="metrics" aria-label="对局状态">
+        <div class="metric">
+          <span>当前模式</span>
+          <strong id="modeMetric">自由对弈</strong>
+        </div>
+        <div class="metric">
+          <span>你的手数</span>
+          <strong id="moveMetric">0 手</strong>
+        </div>
+      </div>
+    </header>
 
-<div id="board"></div>
-<div id="status">你的回合（黑棋），点击棋盘落子</div>
-<button id="reset">再来一局</button>
+    <div class="game-layout">
+      <section class="board-stage" aria-label="棋盘区域">
+        <div class="board-frame">
+          <div id="board" role="grid" aria-label="15 乘 15 五子棋棋盘"></div>
+          <div id="resultCard" class="result-card" hidden>
+            <span id="resultKicker" class="result-kicker"></span>
+            <h2 id="resultTitle"></h2>
+            <p id="resultText"></p>
+            <div id="resultStars" class="result-stars" hidden></div>
+            <div class="result-actions">
+              <button id="resultPrimaryBtn" class="primary-btn" type="button"></button>
+              <button id="resultSecondaryBtn" class="secondary-btn" type="button"></button>
+            </div>
+          </div>
+        </div>
+        <div id="statusBar" class="status-bar" data-tone="human" aria-live="polite">
+          <span class="turn-dot" aria-hidden="true"></span>
+          <div class="status-copy">
+            <strong id="statusTitle">轮到你了</strong>
+            <span id="statusText">黑棋先行，落下第一子</span>
+          </div>
+        </div>
+      </section>
 
-<script>
-(() => {
-  const SIZE = 15;
-  const DIRECTIONS = [
-    [1, 0], // vertical
-    [0, 1], // horizontal
-    [1, 1], // diagonal \
-    [1, -1] // diagonal /
-  ];
-  const HUMAN_PLAYER = 1;
-  const AI_PLAYER = 2;
-  const WIN_SCORE = 100000000;
-  const SEARCH_TIME_MS = 500;
-  const MAX_SEARCH_DEPTH = 4;
-  const WINDOW_EVAL_SCORE = [0, 2, 25, 350, 6000, WIN_SCORE];
-  const POINT_WINDOW_SCORE = [0, 4, 120, 2200, 70000, WIN_SCORE];
-  const WINDOWS = [];
-  const POINT_WINDOWS = Array.from({ length: SIZE * SIZE }, () => []);
-  const WINDOW_DIRECTION = [];
-  const CANDIDATE_OFFSETS = [];
+      <aside class="side-panel" aria-label="对弈设置">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">对弈设置</span>
+            <h2>选择玩法</h2>
+          </div>
+        </div>
 
-  for (let dr = -2; dr <= 2; dr++) {
-    for (let dc = -2; dc <= 2; dc++) {
-      if (dr !== 0 || dc !== 0) CANDIDATE_OFFSETS.push([dr, dc]);
-    }
-  }
+        <div class="mode-switch" role="tablist" aria-label="玩法模式">
+          <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-mode="casual">自由对弈</button>
+          <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="campaign">闯关挑战</button>
+        </div>
 
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      for (let d = 0; d < DIRECTIONS.length; d++) {
-        const [dr, dc] = DIRECTIONS[d];
-        const endR = r + dr * 4;
-        const endC = c + dc * 4;
-        if (endR < 0 || endR >= SIZE || endC < 0 || endC >= SIZE) continue;
-        const window = [];
-        for (let i = 0; i < 5; i++) {
-          window.push((r + dr * i) * SIZE + (c + dc * i));
+        <section id="casualPanel" class="control-section">
+          <h3 class="section-title">难度等级</h3>
+          <div id="difficultyGrid" class="difficulty-grid" role="group" aria-label="难度等级"></div>
+        </section>
+
+        <section id="campaignPanel" class="control-section" hidden>
+          <div class="campaign-progress">
+            <span>闯关进度</span>
+            <strong id="campaignProgressText">0 / 18 星</strong>
+          </div>
+          <div id="levelGrid" class="level-grid" role="group" aria-label="闯关关卡"></div>
+          <div class="level-detail">
+            <span id="levelDetailTag" class="level-detail-tag"></span>
+            <h3 id="levelDetailTitle"></h3>
+            <p id="levelDetailGoal"></p>
+            <div class="level-meta">
+              <div>
+                <span class="info-label">对手</span>
+                <strong id="levelOpponent"></strong>
+              </div>
+              <div>
+                <span class="info-label">三星目标</span>
+                <strong id="levelPar"></strong>
+              </div>
+              <div>
+                <span class="info-label">最佳成绩</span>
+                <strong id="levelBest"></strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="panel-actions">
+          <button id="hintBtn" class="tool-btn" type="button" title="提示一步">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>
+            <span>提示</span>
+          </button>
+          <button id="undoBtn" class="tool-btn" type="button" title="悔棋">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+            <span>悔棋</span>
+          </button>
+          <button id="resetBtn" class="tool-btn" type="button" title="重新开局">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>重开</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const SIZE = 15;
+      const DIRECTIONS = [
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [1, -1]
+      ];
+      const HUMAN_PLAYER = 1;
+      const AI_PLAYER = 2;
+      const WIN_SCORE = 100000000;
+      const WINDOW_EVAL_SCORE = [0, 2, 25, 350, 6000, WIN_SCORE];
+      const POINT_WINDOW_SCORE = [0, 4, 120, 2200, 70000, WIN_SCORE];
+      const WINDOWS = [];
+      const POINT_WINDOWS = Array.from({ length: SIZE * SIZE }, () => []);
+      const WINDOW_DIRECTION = [];
+      const CANDIDATE_OFFSETS = [];
+      const STAR_POINTS = new Set([3 * SIZE + 3, 3 * SIZE + 11, 7 * SIZE + 7, 11 * SIZE + 3, 11 * SIZE + 11]);
+      const STORAGE_KEY = 'gomoku_campaign_progress_v1';
+
+      const DIFFICULTIES = {
+        easy: {
+          label: '入门',
+          short: '轻松',
+          opponent: '入门棋手',
+          summary: '留有余地，适合热身',
+          candidateLimit: 6,
+          searchDepth: 0,
+          searchTime: 0,
+          branchLimit: 5,
+          randomPool: 4,
+          blockChance: 0.72,
+          doubleThreat: false,
+          defenseWeight: 0.9,
+          humanWeight: 1,
+          delay: 300
+        },
+        normal: {
+          label: '进阶',
+          short: '均衡',
+          opponent: '进阶棋手',
+          summary: '攻守有度，会拆解威胁',
+          candidateLimit: 8,
+          searchDepth: 2,
+          searchTime: 180,
+          branchLimit: 6,
+          randomPool: 1,
+          blockChance: 1,
+          doubleThreat: false,
+          defenseWeight: 1.02,
+          humanWeight: 1.05,
+          delay: 260
+        },
+        hard: {
+          label: '高手',
+          short: '凌厉',
+          opponent: '高手棋手',
+          summary: '主动寻找双线杀机',
+          candidateLimit: 12,
+          searchDepth: 4,
+          searchTime: 460,
+          branchLimit: 8,
+          randomPool: 1,
+          blockChance: 1,
+          doubleThreat: true,
+          defenseWeight: 1.05,
+          humanWeight: 1.08,
+          delay: 200
+        },
+        master: {
+          label: '大师',
+          short: '极限',
+          opponent: '大师棋手',
+          summary: '更深的计算与压迫感',
+          candidateLimit: 14,
+          searchDepth: 4,
+          searchTime: 720,
+          branchLimit: 9,
+          randomPool: 1,
+          blockChance: 1,
+          doubleThreat: true,
+          defenseWeight: 1.14,
+          humanWeight: 1.15,
+          delay: 150
         }
-        const id = WINDOWS.length;
-        WINDOWS.push(window);
-        WINDOW_DIRECTION.push(d);
-        for (const idx of window) POINT_WINDOWS[idx].push(id);
-      }
-    }
-  }
+      };
 
-  const board = [];
-  let turn = 'black'; // 'black' 或 'white'
-  let gameOver = false;
-  let aiTimer = null;
-  let placedCount = 0;
-
-  // 初始化棋盘
-  const boardEl = document.getElementById('board');
-  for (let r = 0; r < SIZE; r++) {
-    board[r] = [];
-    for (let c = 0; c < SIZE; c++) {
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      cell.dataset.row = r;
-      cell.dataset.col = c;
-      const stone = document.createElement('span');
-      stone.className = 'stone';
-      cell.appendChild(stone);
-      cell.addEventListener('click', handleCellClick);
-      boardEl.appendChild(cell);
-      board[r][c] = null;
-    }
-  }
-
-  const statusEl = document.getElementById('status');
-  const resetBtn = document.getElementById('reset');
-
-  // 检查是否有胜利
-  function checkWin(row, col, player) {
-    for (const [dr, dc] of DIRECTIONS) {
-      let count = 1;
-      // 正向
-      for (let i = 1; i < 5; i++) {
-        const r = row + dr * i;
-        const c = col + dc * i;
-        if (r >= 0 && r < SIZE && c >= 0 && c < SIZE && board[r][c] === player) {
-          count++;
-        } else break;
-      }
-      // 反向
-      for (let i = 1; i < 5; i++) {
-        const r = row - dr * i;
-        const c = col - dc * i;
-        if (r >= 0 && r < SIZE && c >= 0 && c < SIZE && board[r][c] === player) {
-          count++;
-        } else break;
-      }
-      if (count >= 5) return true;
-    }
-    return false;
-  }
-
-  function hasNearbyStone(state, idx) {
-    const row = Math.floor(idx / SIZE);
-    const col = idx % SIZE;
-    for (const [dr, dc] of CANDIDATE_OFFSETS) {
-      const r = row + dr;
-      const c = col + dc;
-      if (r >= 0 && r < SIZE && c >= 0 && c < SIZE && state[r * SIZE + c] !== 0) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function wouldWin(state, idx, player) {
-    const row = Math.floor(idx / SIZE);
-    const col = idx % SIZE;
-    for (const [dr, dc] of DIRECTIONS) {
-      let count = 1;
-      for (let sign = -1; sign <= 1; sign += 2) {
-        for (let step = 1; step < 5; step++) {
-          const r = row + dr * step * sign;
-          const c = col + dc * step * sign;
-          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
-          if (state[r * SIZE + c] === player) count++;
-          else break;
+      const CAMPAIGN_LEVELS = [
+        {
+          title: '初入棋道',
+          ai: 'easy',
+          par: 8,
+          preplaced: [],
+          goal: '战胜入门棋手，找到连珠的节奏。'
+        },
+        {
+          title: '天元试锋',
+          ai: 'easy',
+          par: 9,
+          preplaced: [[7, 7]],
+          goal: '白棋先占天元，从外线组织进攻。'
+        },
+        {
+          title: '攻守初成',
+          ai: 'normal',
+          par: 11,
+          preplaced: [],
+          goal: '面对进阶棋手，兼顾进攻与防守。'
+        },
+        {
+          title: '双线破局',
+          ai: 'normal',
+          par: 12,
+          preplaced: [],
+          overrides: { doubleThreat: true },
+          goal: '对手会寻找双线杀机，谨慎落子。'
+        },
+        {
+          title: '绝地反击',
+          ai: 'hard',
+          par: 14,
+          preplaced: [],
+          goal: '顶住高手棋手的压力，寻找胜机。'
+        },
+        {
+          title: '棋圣试炼',
+          ai: 'master',
+          par: 16,
+          preplaced: [],
+          goal: '击败大师棋手，完成棋圣之路。'
         }
-      }
-      if (count >= 5) return true;
-    }
-    return false;
-  }
+      ];
 
-  function scorePoint(state, idx, player) {
-    state[idx] = player;
-    const row = Math.floor(idx / SIZE);
-    const col = idx % SIZE;
-    const fourDirection = [false, false, false, false];
-    const openThreeDirection = [false, false, false, false];
-    let score = 0;
-
-    for (const wid of POINT_WINDOWS[idx]) {
-      const window = WINDOWS[wid];
-      let own = 0;
-      let blocked = false;
-      for (let i = 0; i < 5; i++) {
-        const value = state[window[i]];
-        if (value === player) own++;
-        else if (value !== 0) {
-          blocked = true;
-          break;
-        }
-      }
-      if (blocked) continue;
-      score += POINT_WINDOW_SCORE[own];
-      if (own === 4) fourDirection[WINDOW_DIRECTION[wid]] = true;
-    }
-
-    for (let d = 0; d < DIRECTIONS.length; d++) {
-      const [dr, dc] = DIRECTIONS[d];
-      let count = 1;
-
-      for (let sign = -1; sign <= 1; sign += 2) {
-        for (let step = 1; step <= 4; step++) {
-          const r = row + dr * step * sign;
-          const c = col + dc * step * sign;
-          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
-          if (state[r * SIZE + c] === player) count++;
-          else break;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          if (dr !== 0 || dc !== 0) CANDIDATE_OFFSETS.push([dr, dc]);
         }
       }
 
-      let openEnds = 0;
-      for (let sign = -1; sign <= 1; sign += 2) {
-        for (let step = 1; step <= 4; step++) {
-          const r = row + dr * step * sign;
-          const c = col + dc * step * sign;
-          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
-          const value = state[r * SIZE + c];
-          if (value === player) continue;
-          if (value === 0) openEnds++;
-          break;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          for (let d = 0; d < DIRECTIONS.length; d++) {
+            const [dr, dc] = DIRECTIONS[d];
+            const endR = r + dr * 4;
+            const endC = c + dc * 4;
+            if (endR < 0 || endR >= SIZE || endC < 0 || endC >= SIZE) continue;
+            const window = [];
+            for (let i = 0; i < 5; i++) {
+              window.push((r + dr * i) * SIZE + (c + dc * i));
+            }
+            const id = WINDOWS.length;
+            WINDOWS.push(window);
+            WINDOW_DIRECTION.push(d);
+            for (const idx of window) POINT_WINDOWS[idx].push(id);
+          }
         }
       }
 
-      if (count >= 5) {
-        score += WIN_SCORE;
-      } else if (count === 4) {
-        if (openEnds === 2) {
-          score += 1000000;
-          fourDirection[d] = true;
-        } else if (openEnds === 1) {
-          score += 120000;
-          fourDirection[d] = true;
+      const board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      const boardEl = document.getElementById('board');
+      const statusBar = document.getElementById('statusBar');
+      const statusTitleEl = document.getElementById('statusTitle');
+      const statusTextEl = document.getElementById('statusText');
+      const modeMetricEl = document.getElementById('modeMetric');
+      const moveMetricEl = document.getElementById('moveMetric');
+      const difficultyGrid = document.getElementById('difficultyGrid');
+      const casualPanel = document.getElementById('casualPanel');
+      const campaignPanel = document.getElementById('campaignPanel');
+      const campaignProgressText = document.getElementById('campaignProgressText');
+      const levelGrid = document.getElementById('levelGrid');
+      const levelDetailTag = document.getElementById('levelDetailTag');
+      const levelDetailTitle = document.getElementById('levelDetailTitle');
+      const levelDetailGoal = document.getElementById('levelDetailGoal');
+      const levelOpponent = document.getElementById('levelOpponent');
+      const levelPar = document.getElementById('levelPar');
+      const levelBest = document.getElementById('levelBest');
+      const hintBtn = document.getElementById('hintBtn');
+      const undoBtn = document.getElementById('undoBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const resultCard = document.getElementById('resultCard');
+      const resultKicker = document.getElementById('resultKicker');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultText = document.getElementById('resultText');
+      const resultStars = document.getElementById('resultStars');
+      const resultPrimaryBtn = document.getElementById('resultPrimaryBtn');
+      const resultSecondaryBtn = document.getElementById('resultSecondaryBtn');
+      const modeButtons = Array.from(document.querySelectorAll('[data-mode]'));
+      const cells = [];
+
+      let mode = 'casual';
+      let selectedDifficulty = 'normal';
+      let selectedLevel = 0;
+      let turn = 'black';
+      let gameOver = false;
+      let aiTimer = null;
+      let placedCount = 0;
+      let humanMoveCount = 0;
+      let lastMoveIdx = -1;
+      let hintIdx = -1;
+      let history = [];
+      let searchAborted = false;
+      let resultPrimaryAction = null;
+      let resultSecondaryAction = null;
+      let campaignProgress = loadProgress();
+
+      selectedLevel = getInitialLevel();
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const idx = r * SIZE + c;
+          const cell = document.createElement('div');
+          cell.className = STAR_POINTS.has(idx) ? 'cell star-point' : 'cell';
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+          cell.setAttribute('role', 'gridcell');
+          cell.setAttribute('aria-label', `${r + 1} 行 ${c + 1} 列`);
+          cell.tabIndex = 0;
+
+          if (STAR_POINTS.has(idx)) {
+            const point = document.createElement('span');
+            point.className = 'point-mark';
+            cell.appendChild(point);
+          }
+
+          const stone = document.createElement('span');
+          stone.className = 'stone';
+          cell.appendChild(stone);
+          cell.addEventListener('click', handleCellClick);
+          cell.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              handleCellClick({ currentTarget: cell });
+            }
+          });
+          boardEl.appendChild(cell);
+          cells.push(cell);
         }
-      } else if (count === 3) {
-        if (openEnds === 2) {
-          score += 15000;
-          openThreeDirection[d] = true;
-        } else if (openEnds === 1) {
-          score += 1500;
+      }
+
+      renderDifficultyUI();
+      bindEvents();
+      setMode('casual');
+
+      function loadProgress() {
+        const stars = Array(CAMPAIGN_LEVELS.length).fill(0);
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && Array.isArray(saved.stars)) {
+            for (let i = 0; i < Math.min(stars.length, saved.stars.length); i++) {
+              const value = Number(saved.stars[i]);
+              if (Number.isFinite(value)) stars[i] = Math.max(0, Math.min(3, Math.floor(value)));
+            }
+          }
+        } catch (error) {
+          // Local storage can be unavailable when opened under strict privacy settings.
         }
-      } else if (count === 2) {
-        if (openEnds === 2) score += 400;
-        else if (openEnds === 1) score += 50;
+        return { stars };
       }
-    }
 
-    const fours = fourDirection.filter(Boolean).length;
-    const openThrees = openThreeDirection.filter(Boolean).length;
-    if (fours >= 2) score += 1000000;
-    else if (fours === 1 && openThrees >= 1) score += 900000;
-    else if (openThrees >= 2) score += 500000;
-
-    state[idx] = 0;
-    return score;
-  }
-
-  function getCandidateMoves(state, player, limit) {
-    const opponent = player === AI_PLAYER ? HUMAN_PLAYER : AI_PLAYER;
-    const moves = [];
-    for (let idx = 0; idx < SIZE * SIZE; idx++) {
-      if (state[idx] !== 0 || !hasNearbyStone(state, idx)) continue;
-      const attack = scorePoint(state, idx, player);
-      const defense = scorePoint(state, idx, opponent);
-      const row = Math.floor(idx / SIZE);
-      const col = idx % SIZE;
-      const centerBonus = 14 - (Math.abs(row - 7) + Math.abs(col - 7));
-      moves.push({ idx, score: attack + defense * 1.05 + centerBonus });
-    }
-    moves.sort((a, b) => b.score - a.score);
-    return moves.slice(0, limit);
-  }
-
-  function findWinningMoves(state, player) {
-    const wins = [];
-    for (let idx = 0; idx < SIZE * SIZE; idx++) {
-      if (state[idx] !== 0 || !hasNearbyStone(state, idx)) continue;
-      state[idx] = player;
-      if (wouldWin(state, idx, player)) wins.push(idx);
-      state[idx] = 0;
-    }
-    return wins;
-  }
-
-  function findDoubleThreatMove(state, player) {
-    const candidates = getCandidateMoves(state, player, SIZE * SIZE);
-    for (const candidate of candidates) {
-      const idx = candidate.idx;
-      state[idx] = player;
-      let winningReplies = 0;
-      for (let next = 0; next < SIZE * SIZE; next++) {
-        if (state[next] !== 0 || !hasNearbyStone(state, next)) continue;
-        state[next] = player;
-        if (wouldWin(state, next, player)) winningReplies++;
-        state[next] = 0;
-        if (winningReplies >= 2) break;
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(campaignProgress));
+        } catch (error) {
+          // Keep progress in memory for the current session.
+        }
       }
-      state[idx] = 0;
-      if (winningReplies >= 2) return idx;
-    }
-    return -1;
-  }
 
-  function evaluateBoard(state) {
-    let aiScore = 0;
-    let humanScore = 0;
-    for (const window of WINDOWS) {
-      let ai = 0;
-      let human = 0;
-      for (const idx of window) {
-        const value = state[idx];
-        if (value === AI_PLAYER) ai++;
-        else if (value === HUMAN_PLAYER) human++;
+      function isLevelUnlocked(index) {
+        return index === 0 || campaignProgress.stars[index - 1] > 0;
       }
-      if (ai && human) continue;
-      if (ai) aiScore += WINDOW_EVAL_SCORE[ai];
-      else if (human) humanScore += WINDOW_EVAL_SCORE[human];
-    }
-    return aiScore - humanScore * 1.08;
-  }
 
-  let searchAborted = false;
+      function getInitialLevel() {
+        const unfinished = campaignProgress.stars.findIndex((stars, index) => stars === 0 && isLevelUnlocked(index));
+        return unfinished >= 0 ? unfinished : CAMPAIGN_LEVELS.length - 1;
+      }
 
-  function minimax(state, depth, alpha, beta, maximizing, deadline) {
-    if (Date.now() >= deadline) {
-      searchAborted = true;
-      return evaluateBoard(state);
-    }
-    if (depth === 0) return evaluateBoard(state);
+      function bindEvents() {
+        modeButtons.forEach((button) => {
+          button.addEventListener('click', () => setMode(button.dataset.mode));
+        });
 
-    const player = maximizing ? AI_PLAYER : HUMAN_PLAYER;
-    const branchLimit = depth >= 3 ? 8 : depth === 2 ? 8 : 6;
-    const moves = getCandidateMoves(state, player, branchLimit);
-    if (!moves.length) return evaluateBoard(state);
+        difficultyGrid.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-difficulty]');
+          if (!button || button.dataset.difficulty === selectedDifficulty) return;
+          selectedDifficulty = button.dataset.difficulty;
+          updateDifficultyUI();
+          newGame();
+        });
 
-    if (maximizing) {
-      let best = -Infinity;
-      for (const move of moves) {
-        state[move.idx] = player;
-        let score;
-        if (wouldWin(state, move.idx, player)) {
-          score = WIN_SCORE;
+        levelGrid.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-level]');
+          if (!button || button.disabled) return;
+          selectedLevel = Number(button.dataset.level);
+          newGame();
+        });
+
+        hintBtn.addEventListener('click', showHint);
+        undoBtn.addEventListener('click', undoMove);
+        resetBtn.addEventListener('click', newGame);
+        resultPrimaryBtn.addEventListener('click', () => {
+          if (resultPrimaryAction) resultPrimaryAction();
+        });
+        resultSecondaryBtn.addEventListener('click', () => {
+          if (resultSecondaryAction) resultSecondaryAction();
+        });
+      }
+
+      function setMode(nextMode) {
+        if (mode === nextMode && history.length > 0) return;
+        mode = nextMode;
+        modeButtons.forEach((button) => {
+          const active = button.dataset.mode === mode;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-selected', String(active));
+        });
+        casualPanel.hidden = mode !== 'casual';
+        campaignPanel.hidden = mode !== 'campaign';
+        renderCampaignUI();
+        newGame();
+      }
+
+      function activeConfig() {
+        if (mode === 'campaign') {
+          const level = CAMPAIGN_LEVELS[selectedLevel];
+          return { ...DIFFICULTIES[level.ai], ...(level.overrides || {}) };
+        }
+        return DIFFICULTIES[selectedDifficulty];
+      }
+
+      function activeOpponentName() {
+        return activeConfig().opponent;
+      }
+
+      function renderDifficultyUI() {
+        difficultyGrid.innerHTML = Object.entries(DIFFICULTIES).map(([key, item]) => `
+          <button class="difficulty-option ${key === selectedDifficulty ? 'is-active' : ''}" type="button" data-difficulty="${key}" aria-pressed="${key === selectedDifficulty}">
+            <span class="difficulty-top"><strong>${item.label}</strong><small>${item.short}</small></span>
+            <span class="difficulty-summary">${item.summary}</span>
+          </button>
+        `).join('');
+      }
+
+      function updateDifficultyUI() {
+        difficultyGrid.querySelectorAll('[data-difficulty]').forEach((button) => {
+          const active = button.dataset.difficulty === selectedDifficulty;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function renderCampaignUI() {
+        const earnedStars = campaignProgress.stars.reduce((total, stars) => total + stars, 0);
+        const maxStars = CAMPAIGN_LEVELS.length * 3;
+        campaignProgressText.textContent = `${earnedStars} / ${maxStars} 星`;
+
+        levelGrid.innerHTML = CAMPAIGN_LEVELS.map((level, index) => {
+          const stars = campaignProgress.stars[index] || 0;
+          const unlocked = isLevelUnlocked(index);
+          const active = index === selectedLevel;
+          const starText = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+          const lower = unlocked
+            ? `<span class="level-stars" aria-label="${stars} 星">${starText}</span>`
+            : '<span class="level-lock">未解锁</span>';
+          return `
+            <button class="level-btn ${active ? 'is-active' : ''}" type="button" data-level="${index}" ${unlocked ? '' : 'disabled'} aria-pressed="${active}" aria-label="第 ${index + 1} 关 ${level.title}">
+              <span class="level-number">${index + 1}</span>
+              <span class="level-name">${level.title}</span>
+              ${lower}
+            </button>
+          `;
+        }).join('');
+
+        const level = CAMPAIGN_LEVELS[selectedLevel];
+        const profile = activeConfig();
+        const best = campaignProgress.stars[selectedLevel] || 0;
+        levelDetailTag.textContent = `第 ${selectedLevel + 1} 关 · ${profile.label}`;
+        levelDetailTitle.textContent = level.title;
+        levelDetailGoal.textContent = level.goal;
+        levelOpponent.textContent = profile.opponent;
+        levelPar.textContent = `≤ ${level.par} 手`;
+        levelBest.textContent = best > 0 ? `${best} 星` : '待挑战';
+      }
+
+      function updateMetrics() {
+        modeMetricEl.textContent = mode === 'campaign'
+          ? `闯关 ${selectedLevel + 1}/${CAMPAIGN_LEVELS.length}`
+          : `${DIFFICULTIES[selectedDifficulty].label}难度`;
+        moveMetricEl.textContent = `${humanMoveCount} 手`;
+      }
+
+      function setStatus(title, text, tone) {
+        statusBar.dataset.tone = tone;
+        statusTitleEl.textContent = title;
+        statusTextEl.textContent = text;
+      }
+
+      function updateTurnStatus() {
+        if (gameOver) return;
+        if (turn === 'white') {
+          const profile = activeConfig();
+          setStatus('AI 思考中', `${profile.opponent}正在计算落点`, 'ai');
+          return;
+        }
+
+        if (mode === 'campaign') {
+          const level = CAMPAIGN_LEVELS[selectedLevel];
+          setStatus('轮到你了', `三星目标：${level.par} 手内取胜`, 'human');
         } else {
-          score = minimax(state, depth - 1, alpha, beta, false, deadline);
+          const profile = DIFFICULTIES[selectedDifficulty];
+          setStatus('轮到你了', `${profile.label}难度，你执黑先行`, 'human');
         }
-        state[move.idx] = 0;
-        if (searchAborted) return best;
-        if (score > best) best = score;
-        if (best > alpha) alpha = best;
-        if (alpha >= beta) break;
       }
-      return best;
-    }
 
-    let best = Infinity;
-    for (const move of moves) {
-      state[move.idx] = player;
-      let score;
-      if (wouldWin(state, move.idx, player)) {
-        score = -WIN_SCORE;
-      } else {
-        score = minimax(state, depth - 1, alpha, beta, true, deadline);
+      function updateControls() {
+        const canPlay = !gameOver && turn === 'black';
+        const canUndo = !gameOver && history.some((move) => move.player === 'black');
+        hintBtn.disabled = !canPlay;
+        undoBtn.disabled = !canUndo;
       }
-      state[move.idx] = 0;
-      if (searchAborted) return best;
-      if (score < best) best = score;
-      if (best < beta) beta = best;
-      if (alpha >= beta) break;
-    }
-    return best;
-  }
 
-  function searchBestMove(state, candidates) {
-    let bestIdx = candidates[0].idx;
-    const deadline = Date.now() + SEARCH_TIME_MS;
+      function clearHint() {
+        if (hintIdx >= 0) cells[hintIdx].classList.remove('hint');
+        hintIdx = -1;
+      }
 
-    for (let depth = 2; depth <= MAX_SEARCH_DEPTH; depth += 2) {
-      let iterationBest = bestIdx;
-      let iterationScore = -Infinity;
-      let alpha = -Infinity;
-      searchAborted = false;
+      function clearBoard() {
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const idx = r * SIZE + c;
+            board[r][c] = null;
+            cells[idx].className = STAR_POINTS.has(idx) ? 'cell star-point' : 'cell';
+          }
+        }
+      }
 
-      for (const move of candidates) {
-        state[move.idx] = AI_PLAYER;
-        let score;
-        if (wouldWin(state, move.idx, AI_PLAYER)) {
-          score = WIN_SCORE;
+      function placeStone(r, c, player, markLast = true) {
+        const idx = r * SIZE + c;
+        board[r][c] = player;
+        const cell = cells[idx];
+        cell.classList.add(player);
+        cell.classList.remove(player === 'black' ? 'white' : 'black');
+        cell.classList.remove('hint');
+
+        if (markLast) {
+          if (lastMoveIdx >= 0) cells[lastMoveIdx].classList.remove('last-move');
+          lastMoveIdx = idx;
+          cell.classList.add('last-move');
+        }
+      }
+
+      function newGame() {
+        if (aiTimer) {
+          clearTimeout(aiTimer);
+          aiTimer = null;
+        }
+        clearBoard();
+        history = [];
+        placedCount = 0;
+        humanMoveCount = 0;
+        lastMoveIdx = -1;
+        hintIdx = -1;
+        gameOver = false;
+        turn = 'black';
+
+        if (mode === 'campaign') {
+          const level = CAMPAIGN_LEVELS[selectedLevel];
+          for (const [r, c] of level.preplaced) {
+            placeStone(r, c, 'white', false);
+            placedCount++;
+          }
+        }
+
+        hideResult();
+        updateMetrics();
+        updateTurnStatus();
+        updateControls();
+        renderCampaignUI();
+      }
+
+      function getWinningLine(row, col, player) {
+        for (const [dr, dc] of DIRECTIONS) {
+          const line = [row * SIZE + col];
+          for (let sign = -1; sign <= 1; sign += 2) {
+            const segment = [];
+            for (let step = 1; step < 5; step++) {
+              const r = row + dr * step * sign;
+              const c = col + dc * step * sign;
+              if (r < 0 || r >= SIZE || c < 0 || c >= SIZE || board[r][c] !== player) break;
+              segment.push(r * SIZE + c);
+            }
+            if (sign === -1) line.unshift(...segment.reverse());
+            else line.push(...segment);
+          }
+          if (line.length >= 5) return line;
+        }
+        return null;
+      }
+
+      function handleCellClick(event) {
+        if (gameOver || turn !== 'black') return;
+        const cell = event.currentTarget;
+        const row = Number(cell.dataset.row);
+        const col = Number(cell.dataset.col);
+        const idx = row * SIZE + col;
+        if (board[row][col]) return;
+
+        clearHint();
+        placeStone(row, col, 'black', true);
+        history.push({ idx, player: 'black' });
+        placedCount++;
+        humanMoveCount++;
+        updateMetrics();
+
+        const line = getWinningLine(row, col, 'black');
+        if (line) {
+          finishGame('human', line);
+          return;
+        }
+
+        if (placedCount === SIZE * SIZE) {
+          finishGame('draw');
+          return;
+        }
+
+        turn = 'white';
+        updateTurnStatus();
+        updateControls();
+        aiTimer = setTimeout(aiMove, activeConfig().delay);
+      }
+
+      function aiMove() {
+        aiTimer = null;
+        if (gameOver || turn !== 'white') return;
+
+        const config = activeConfig();
+        const move = chooseBestMove(config);
+        if (!move) {
+          finishGame('draw');
+          return;
+        }
+
+        const { r, c } = move;
+        const idx = r * SIZE + c;
+        placeStone(r, c, 'white', true);
+        history.push({ idx, player: 'white' });
+        placedCount++;
+
+        const line = getWinningLine(r, c, 'white');
+        if (line) {
+          finishGame('ai', line);
+          return;
+        }
+
+        if (placedCount === SIZE * SIZE) {
+          finishGame('draw');
+          return;
+        }
+
+        turn = 'black';
+        updateTurnStatus();
+        updateControls();
+      }
+
+      function finishGame(outcome, winningLine = []) {
+        gameOver = true;
+        turn = null;
+        if (aiTimer) {
+          clearTimeout(aiTimer);
+          aiTimer = null;
+        }
+        clearHint();
+        for (const idx of winningLine) cells[idx].classList.add('winning');
+        updateControls();
+
+        if (outcome === 'human') {
+          if (mode === 'campaign') {
+            finishCampaignWin();
+          } else {
+            const profile = DIFFICULTIES[selectedDifficulty];
+            setStatus('黑棋获胜', `${humanMoveCount} 手连成五子，战胜${profile.opponent}`, 'win');
+            showResult({
+              kicker: '对局胜利',
+              title: '五子连珠',
+              text: `你用 ${humanMoveCount} 手战胜了${profile.opponent}。`,
+              primary: { label: '再来一局', action: newGame }
+            });
+          }
+          return;
+        }
+
+        if (outcome === 'ai') {
+          const opponent = activeOpponentName();
+          if (mode === 'campaign') {
+            setStatus('挑战失败', '白棋抢先连成五子，重新调整落点', 'lose');
+            showResult({
+              kicker: '闯关失利',
+              title: '差一步',
+              text: `${opponent}抢先连成五子。观察防线，再次挑战。`,
+              primary: { label: '重新挑战', action: newGame }
+            });
+          } else {
+            setStatus('白棋获胜', `${opponent}完成五连，本局结束`, 'lose');
+            showResult({
+              kicker: '对局结束',
+              title: '白棋五连',
+              text: `${opponent}抢先连成五子，换个落点再战。`,
+              primary: { label: '再来一局', action: newGame }
+            });
+          }
+          return;
+        }
+
+        setStatus('握手言和', '棋盘已满，这一局平分秋色', 'human');
+        showResult({
+          kicker: '对局结束',
+          title: '和棋',
+          text: '棋盘已经落满，双方未分胜负。',
+          primary: { label: '再来一局', action: newGame }
+        });
+      }
+
+      function finishCampaignWin() {
+        const level = CAMPAIGN_LEVELS[selectedLevel];
+        const profile = activeConfig();
+        const stars = getStarRating(level.par, humanMoveCount);
+        campaignProgress.stars[selectedLevel] = Math.max(campaignProgress.stars[selectedLevel] || 0, stars);
+        saveProgress();
+        renderCampaignUI();
+        updateMetrics();
+
+        setStatus('闯关成功', `第 ${selectedLevel + 1} 关 ${level.title} · ${stars} 星`, 'win');
+
+        const hasNext = selectedLevel < CAMPAIGN_LEVELS.length - 1;
+        const starText = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+        showResult({
+          kicker: hasNext ? '关卡通过' : '棋圣之路完成',
+          title: hasNext ? `第 ${selectedLevel + 1} 关达成` : '棋圣试炼通过',
+          text: `用 ${humanMoveCount} 手战胜${profile.opponent}。${stars === 3 ? '落子利落，拿下三星。' : '距离三星只差更少的落子。'}`,
+          stars: starText,
+          primary: hasNext
+            ? { label: '进入下一关', action: () => { selectedLevel++; newGame(); } }
+            : { label: '再战终局', action: newGame },
+          secondary: hasNext
+            ? { label: '重玩本关', action: newGame }
+            : { label: '回到第一关', action: () => { selectedLevel = 0; newGame(); } }
+        });
+      }
+
+      function getStarRating(par, moves) {
+        if (moves <= par) return 3;
+        if (moves <= par + 3) return 2;
+        return 1;
+      }
+
+      function showResult(result) {
+        resultKicker.textContent = result.kicker;
+        resultTitle.textContent = result.title;
+        resultText.textContent = result.text;
+        resultStars.hidden = !result.stars;
+        resultStars.textContent = result.stars || '';
+        resultPrimaryBtn.textContent = result.primary.label;
+        resultPrimaryAction = result.primary.action;
+        resultSecondaryBtn.hidden = !result.secondary;
+        if (result.secondary) {
+          resultSecondaryBtn.textContent = result.secondary.label;
+          resultSecondaryAction = result.secondary.action;
         } else {
-          score = minimax(state, depth - 1, alpha, Infinity, false, deadline);
+          resultSecondaryAction = null;
         }
-        state[move.idx] = 0;
-        if (searchAborted) break;
-        if (score > iterationScore) {
-          iterationScore = score;
-          iterationBest = move.idx;
+        resultCard.hidden = false;
+      }
+
+      function hideResult() {
+        resultCard.hidden = true;
+        resultPrimaryAction = null;
+        resultSecondaryAction = null;
+      }
+
+      function undoMove() {
+        if (gameOver || !history.some((move) => move.player === 'black')) return;
+        if (aiTimer) {
+          clearTimeout(aiTimer);
+          aiTimer = null;
         }
-        if (score > alpha) alpha = score;
+        clearHint();
+
+        if (history.length && history[history.length - 1].player === 'white') removeLastMove();
+        if (history.length && history[history.length - 1].player === 'black') removeLastMove();
+
+        lastMoveIdx = history.length ? history[history.length - 1].idx : -1;
+        if (lastMoveIdx >= 0) cells[lastMoveIdx].classList.add('last-move');
+
+        turn = 'black';
+        gameOver = false;
+        hideResult();
+        updateMetrics();
+        updateTurnStatus();
+        updateControls();
       }
 
-      if (searchAborted) break;
-      bestIdx = iterationBest;
-      if (Date.now() >= deadline) break;
-    }
-    return bestIdx;
-  }
-
-  function idxToMove(idx) {
-    return { r: Math.floor(idx / SIZE), c: idx % SIZE };
-  }
-
-  function chooseBestMove() {
-    const state = new Int8Array(SIZE * SIZE);
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        if (board[r][c] === 'black') state[r * SIZE + c] = HUMAN_PLAYER;
-        else if (board[r][c] === 'white') state[r * SIZE + c] = AI_PLAYER;
-      }
-    }
-
-    const candidates = getCandidateMoves(state, AI_PLAYER, 12);
-    if (!candidates.length) {
-      const center = 7 * SIZE + 7;
-      if (state[center] === 0) return idxToMove(center);
-      for (let idx = 0; idx < SIZE * SIZE; idx++) {
-        if (state[idx] === 0) return idxToMove(idx);
-      }
-      return null;
-    }
-
-    const aiWins = findWinningMoves(state, AI_PLAYER);
-    if (aiWins.length) return idxToMove(aiWins[0]);
-
-    const humanWins = findWinningMoves(state, HUMAN_PLAYER);
-    if (humanWins.length) {
-      if (humanWins.length === 1) return idxToMove(humanWins[0]);
-      const bestBlock = candidates.find((move) => humanWins.includes(move.idx));
-      return idxToMove(bestBlock ? bestBlock.idx : humanWins[0]);
-    }
-
-    const aiDoubleThreat = findDoubleThreatMove(state, AI_PLAYER);
-    if (aiDoubleThreat >= 0) return idxToMove(aiDoubleThreat);
-
-    const humanDoubleThreat = findDoubleThreatMove(state, HUMAN_PLAYER);
-    if (humanDoubleThreat >= 0) return idxToMove(humanDoubleThreat);
-
-    return idxToMove(searchBestMove(state, candidates));
-  }
-
-  // 玩家点击单元格
-  function handleCellClick(e) {
-    if (gameOver || turn === 'white') return; // AI 回合期间锁定用户输入
-    const cell = e.currentTarget;
-    const r = +cell.dataset.row;
-    const c = +cell.dataset.col;
-    if (board[r][c]) return; // 已有棋子
-
-    // 放置棋子
-    board[r][c] = turn;
-    cell.classList.add(turn); // black 或 white 的 CSS 类
-    cell.classList.remove(turn === 'black' ? 'white' : 'black');
-
-    // 检查胜利
-    if (checkWin(r, c, turn)) {
-      gameOver = true;
-      statusEl.textContent = `${turn === 'black' ? '黑棋' : '白棋'} 获胜！`;
-      return;
-    }
-
-    // 检查平局（棋盘满）
-    placedCount++;
-    if (placedCount === SIZE * SIZE) {
-      gameOver = true;
-      statusEl.textContent = '平局！';
-      return;
-    }
-
-    // 轮到 AI（白棋）
-    if (turn === 'black') {
-      turn = 'white';
-      statusEl.textContent = 'AI（白棋）思考中…';
-      aiTimer = setTimeout(aiMove, 250);
-    } else {
-      // 用户回合
-      turn = 'black';
-      statusEl.textContent = '你的回合（黑棋），点击棋盘落子';
-    }
-  }
-
-  // AI 落子
-  function aiMove() {
-    if (gameOver || turn !== 'white') return;
-    aiTimer = null;
-
-    const move = chooseBestMove();
-    if (!move) return;
-    const { r, c } = move;
-    board[r][c] = 'white';
-    const cell = boardEl.children[r * SIZE + c];
-    cell.classList.add('white');
-    cell.classList.remove('black');
-    placedCount++;
-
-    if (checkWin(r, c, 'white')) {
-      gameOver = true;
-      statusEl.textContent = 'AI（白棋）获胜！';
-      return;
-    }
-    if (placedCount === SIZE * SIZE) {
-      gameOver = true;
-      statusEl.textContent = '平局！';
-      return;
-    }
-
-    turn = 'black';
-    statusEl.textContent = '你的回合（黑棋），点击棋盘落子';
-  }
-
-  // 重新开始
-  resetBtn.addEventListener('click', () => {
-    if (aiTimer) {
-      clearTimeout(aiTimer);
-      aiTimer = null;
-    }
-    // 重置棋盘
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
+      function removeLastMove() {
+        const move = history.pop();
+        if (!move) return;
+        const { r, c } = idxToMove(move.idx);
         board[r][c] = null;
-        const cell = boardEl.children[r * SIZE + c];
-        cell.classList.remove('black', 'white');
+        cells[move.idx].classList.remove('black', 'white', 'last-move', 'winning', 'hint');
+        placedCount = Math.max(0, placedCount - 1);
+        if (move.player === 'black') humanMoveCount = Math.max(0, humanMoveCount - 1);
       }
-    }
-    turn = 'black';
-    gameOver = false;
-    placedCount = 0;
-    statusEl.textContent = '你的回合（黑棋），点击棋盘落子';
-  });
-})();
-</script>
 
+      function showHint() {
+        if (gameOver || turn !== 'black') return;
+        const idx = chooseHintMove();
+        if (idx < 0) return;
+        clearHint();
+        hintIdx = idx;
+        cells[idx].classList.add('hint');
+        setStatus('落点建议', '高亮位置兼顾进攻与防线', 'human');
+      }
+
+      function chooseHintMove() {
+        const state = boardToState();
+        const candidates = getCandidateMoves(state, HUMAN_PLAYER, 12, 1.06);
+        if (!candidates.length) return firstEmptyIndex(state);
+
+        const humanWins = findWinningMoves(state, HUMAN_PLAYER);
+        if (humanWins.length) return humanWins[0];
+
+        const aiWins = findWinningMoves(state, AI_PLAYER);
+        if (aiWins.length) return pickBlockingMove(candidates, aiWins);
+
+        const humanDouble = findDoubleThreatMove(state, HUMAN_PLAYER, 16);
+        if (humanDouble >= 0) return humanDouble;
+
+        const aiDouble = findDoubleThreatMove(state, AI_PLAYER, 16);
+        if (aiDouble >= 0) return aiDouble;
+
+        return candidates[0].idx;
+      }
+
+      function boardToState() {
+        const state = new Int8Array(SIZE * SIZE);
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (board[r][c] === 'black') state[r * SIZE + c] = HUMAN_PLAYER;
+            else if (board[r][c] === 'white') state[r * SIZE + c] = AI_PLAYER;
+          }
+        }
+        return state;
+      }
+
+      function firstEmptyIndex(state) {
+        const center = 7 * SIZE + 7;
+        if (state[center] === 0) return center;
+        for (let idx = 0; idx < SIZE * SIZE; idx++) {
+          if (state[idx] === 0) return idx;
+        }
+        return -1;
+      }
+
+      function idxToMove(idx) {
+        return { r: Math.floor(idx / SIZE), c: idx % SIZE };
+      }
+
+      function hasNearbyStone(state, idx) {
+        const row = Math.floor(idx / SIZE);
+        const col = idx % SIZE;
+        for (const [dr, dc] of CANDIDATE_OFFSETS) {
+          const r = row + dr;
+          const c = col + dc;
+          if (r >= 0 && r < SIZE && c >= 0 && c < SIZE && state[r * SIZE + c] !== 0) return true;
+        }
+        return false;
+      }
+
+      function wouldWin(state, idx, player) {
+        const row = Math.floor(idx / SIZE);
+        const col = idx % SIZE;
+        for (const [dr, dc] of DIRECTIONS) {
+          let count = 1;
+          for (let sign = -1; sign <= 1; sign += 2) {
+            for (let step = 1; step < 5; step++) {
+              const r = row + dr * step * sign;
+              const c = col + dc * step * sign;
+              if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
+              if (state[r * SIZE + c] === player) count++;
+              else break;
+            }
+          }
+          if (count >= 5) return true;
+        }
+        return false;
+      }
+
+      function scorePoint(state, idx, player) {
+        state[idx] = player;
+        const row = Math.floor(idx / SIZE);
+        const col = idx % SIZE;
+        const fourDirection = [false, false, false, false];
+        const openThreeDirection = [false, false, false, false];
+        let score = 0;
+
+        for (const wid of POINT_WINDOWS[idx]) {
+          const window = WINDOWS[wid];
+          let own = 0;
+          let blocked = false;
+          for (let i = 0; i < 5; i++) {
+            const value = state[window[i]];
+            if (value === player) own++;
+            else if (value !== 0) {
+              blocked = true;
+              break;
+            }
+          }
+          if (blocked) continue;
+          score += POINT_WINDOW_SCORE[own];
+          if (own === 4) fourDirection[WINDOW_DIRECTION[wid]] = true;
+        }
+
+        for (let d = 0; d < DIRECTIONS.length; d++) {
+          const [dr, dc] = DIRECTIONS[d];
+          let count = 1;
+          for (let sign = -1; sign <= 1; sign += 2) {
+            for (let step = 1; step <= 4; step++) {
+              const r = row + dr * step * sign;
+              const c = col + dc * step * sign;
+              if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
+              if (state[r * SIZE + c] === player) count++;
+              else break;
+            }
+          }
+
+          let openEnds = 0;
+          for (let sign = -1; sign <= 1; sign += 2) {
+            for (let step = 1; step <= 4; step++) {
+              const r = row + dr * step * sign;
+              const c = col + dc * step * sign;
+              if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) break;
+              const value = state[r * SIZE + c];
+              if (value === player) continue;
+              if (value === 0) openEnds++;
+              break;
+            }
+          }
+
+          if (count >= 5) {
+            score += WIN_SCORE;
+          } else if (count === 4) {
+            if (openEnds === 2) {
+              score += 1000000;
+              fourDirection[d] = true;
+            } else if (openEnds === 1) {
+              score += 120000;
+              fourDirection[d] = true;
+            }
+          } else if (count === 3) {
+            if (openEnds === 2) {
+              score += 15000;
+              openThreeDirection[d] = true;
+            } else if (openEnds === 1) {
+              score += 1500;
+            }
+          } else if (count === 2) {
+            if (openEnds === 2) score += 400;
+            else if (openEnds === 1) score += 50;
+          }
+        }
+
+        const fours = fourDirection.filter(Boolean).length;
+        const openThrees = openThreeDirection.filter(Boolean).length;
+        if (fours >= 2) score += 1000000;
+        else if (fours === 1 && openThrees >= 1) score += 900000;
+        else if (openThrees >= 2) score += 500000;
+
+        state[idx] = 0;
+        return score;
+      }
+
+      function getCandidateMoves(state, player, limit, defenseWeight = 1.05) {
+        const opponent = player === AI_PLAYER ? HUMAN_PLAYER : AI_PLAYER;
+        const moves = [];
+        for (let idx = 0; idx < SIZE * SIZE; idx++) {
+          if (state[idx] !== 0 || !hasNearbyStone(state, idx)) continue;
+          const attack = scorePoint(state, idx, player);
+          const defense = scorePoint(state, idx, opponent);
+          const row = Math.floor(idx / SIZE);
+          const col = idx % SIZE;
+          const centerBonus = 14 - (Math.abs(row - 7) + Math.abs(col - 7));
+          moves.push({ idx, score: attack + defense * defenseWeight + centerBonus });
+        }
+        moves.sort((a, b) => b.score - a.score);
+        return moves.slice(0, limit);
+      }
+
+      function findWinningMoves(state, player) {
+        const wins = [];
+        for (let idx = 0; idx < SIZE * SIZE; idx++) {
+          if (state[idx] !== 0 || !hasNearbyStone(state, idx)) continue;
+          state[idx] = player;
+          if (wouldWin(state, idx, player)) wins.push(idx);
+          state[idx] = 0;
+        }
+        return wins;
+      }
+
+      function pickBlockingMove(candidates, winningMoves) {
+        const direct = candidates.find((move) => winningMoves.includes(move.idx));
+        return direct ? direct.idx : winningMoves[0];
+      }
+
+      function findDoubleThreatMove(state, player, limit = 18) {
+        const candidates = getCandidateMoves(state, player, limit, 1.05);
+        for (const candidate of candidates) {
+          const idx = candidate.idx;
+          state[idx] = player;
+          let winningReplies = 0;
+          for (let next = 0; next < SIZE * SIZE; next++) {
+            if (state[next] !== 0 || !hasNearbyStone(state, next)) continue;
+            state[next] = player;
+            if (wouldWin(state, next, player)) winningReplies++;
+            state[next] = 0;
+            if (winningReplies >= 2) break;
+          }
+          state[idx] = 0;
+          if (winningReplies >= 2) return idx;
+        }
+        return -1;
+      }
+
+      function evaluateBoard(state, config) {
+        let aiScore = 0;
+        let humanScore = 0;
+        for (const window of WINDOWS) {
+          let ai = 0;
+          let human = 0;
+          for (const idx of window) {
+            const value = state[idx];
+            if (value === AI_PLAYER) ai++;
+            else if (value === HUMAN_PLAYER) human++;
+          }
+          if (ai && human) continue;
+          if (ai) aiScore += WINDOW_EVAL_SCORE[ai];
+          else if (human) humanScore += WINDOW_EVAL_SCORE[human];
+        }
+        return aiScore - humanScore * (config.humanWeight || 1.08);
+      }
+
+      function minimax(state, depth, alpha, beta, maximizing, deadline, config) {
+        if (Date.now() >= deadline) {
+          searchAborted = true;
+          return evaluateBoard(state, config);
+        }
+        if (depth === 0) return evaluateBoard(state, config);
+
+        const player = maximizing ? AI_PLAYER : HUMAN_PLAYER;
+        const moves = getCandidateMoves(state, player, config.branchLimit, config.defenseWeight);
+        if (!moves.length) return evaluateBoard(state, config);
+
+        if (maximizing) {
+          let best = -Infinity;
+          for (const move of moves) {
+            state[move.idx] = player;
+            let score;
+            if (wouldWin(state, move.idx, player)) score = WIN_SCORE;
+            else score = minimax(state, depth - 1, alpha, beta, false, deadline, config);
+            state[move.idx] = 0;
+            if (searchAborted) return best;
+            if (score > best) best = score;
+            if (best > alpha) alpha = best;
+            if (alpha >= beta) break;
+          }
+          return best;
+        }
+
+        let best = Infinity;
+        for (const move of moves) {
+          state[move.idx] = player;
+          let score;
+          if (wouldWin(state, move.idx, player)) score = -WIN_SCORE;
+          else score = minimax(state, depth - 1, alpha, beta, true, deadline, config);
+          state[move.idx] = 0;
+          if (searchAborted) return best;
+          if (score < best) best = score;
+          if (best < beta) beta = best;
+          if (alpha >= beta) break;
+        }
+        return best;
+      }
+
+      function searchBestMove(state, candidates, config) {
+        let bestIdx = candidates[0].idx;
+        const deadline = Date.now() + config.searchTime;
+
+        for (let depth = 2; depth <= config.searchDepth; depth += 2) {
+          let iterationBest = bestIdx;
+          let iterationScore = -Infinity;
+          let alpha = -Infinity;
+          searchAborted = false;
+
+          for (const move of candidates) {
+            state[move.idx] = AI_PLAYER;
+            let score;
+            if (wouldWin(state, move.idx, AI_PLAYER)) score = WIN_SCORE;
+            else score = minimax(state, depth - 1, alpha, Infinity, false, deadline, config);
+            state[move.idx] = 0;
+            if (searchAborted) break;
+            if (score > iterationScore) {
+              iterationScore = score;
+              iterationBest = move.idx;
+            }
+            if (score > alpha) alpha = score;
+          }
+
+          if (searchAborted) break;
+          bestIdx = iterationBest;
+          if (Date.now() >= deadline) break;
+        }
+        return bestIdx;
+      }
+
+      function chooseBestMove(config) {
+        const state = boardToState();
+        const candidates = getCandidateMoves(state, AI_PLAYER, config.candidateLimit, config.defenseWeight);
+        if (!candidates.length) return idxToMove(firstEmptyIndex(state));
+
+        const aiWins = findWinningMoves(state, AI_PLAYER);
+        if (aiWins.length) return idxToMove(aiWins[0]);
+
+        const humanWins = findWinningMoves(state, HUMAN_PLAYER);
+        if (humanWins.length && Math.random() <= config.blockChance) {
+          return idxToMove(pickBlockingMove(candidates, humanWins));
+        }
+
+        if (config.doubleThreat) {
+          const aiDoubleThreat = findDoubleThreatMove(state, AI_PLAYER, Math.min(18, config.candidateLimit + 4));
+          if (aiDoubleThreat >= 0) return idxToMove(aiDoubleThreat);
+
+          const humanDoubleThreat = findDoubleThreatMove(state, HUMAN_PLAYER, Math.min(18, config.candidateLimit + 4));
+          if (humanDoubleThreat >= 0) return idxToMove(humanDoubleThreat);
+        }
+
+        if (config.searchDepth === 0) {
+          const pool = candidates.slice(0, Math.min(config.randomPool, candidates.length));
+          return idxToMove(pool[Math.floor(Math.random() * pool.length)].idx);
+        }
+
+        return idxToMove(searchBestMove(state, candidates, config));
+      }
+    })();
+  </script>
 </body>
 </html>
