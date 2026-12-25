@@ -391,9 +391,10 @@
       width: calc(var(--cell) * 15 + 22px);
       max-width: 100%;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 10px;
       padding: 7px 9px 7px 11px;
       border: 1px solid var(--line);
       border-radius: 6px;
@@ -415,7 +416,7 @@
 
     .replay-actions {
       display: grid;
-      grid-template-columns: repeat(3, auto);
+      grid-template-columns: repeat(5, auto);
       gap: 5px;
     }
 
@@ -1080,7 +1081,16 @@
               <span>返回当前</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
             </button>
+            <button id="exportRecordBtn" class="replay-btn" type="button" title="导出棋谱" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              <span>导出</span>
+            </button>
+            <button id="importRecordBtn" class="replay-btn" type="button" title="导入棋谱">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+              <span>导入</span>
+            </button>
           </div>
+          <input id="recordImportInput" type="file" accept=".txt,text/plain" hidden>
         </div>
       </section>
 
@@ -1186,6 +1196,7 @@
       const STORAGE_KEY = 'gomoku_campaign_progress_v1';
       const MATCH_STATS_KEY = 'gomoku_match_stats_v1';
       const MATCH_STAT_KEYS = ['total', 'win', 'loss', 'draw'];
+      const RECORD_HEADER = '# gomoku-record-v1';
 
       function describeWinningLine(line) {
         if (!Array.isArray(line) || line.length < 5) {
@@ -1444,6 +1455,9 @@
       const replayPrevBtn = document.getElementById('replayPrevBtn');
       const replayNextBtn = document.getElementById('replayNextBtn');
       const replayCurrentBtn = document.getElementById('replayCurrentBtn');
+      const exportRecordBtn = document.getElementById('exportRecordBtn');
+      const importRecordBtn = document.getElementById('importRecordBtn');
+      const recordImportInput = document.getElementById('recordImportInput');
       const resultCard = document.getElementById('resultCard');
       const resultKicker = document.getElementById('resultKicker');
       const resultTitle = document.getElementById('resultTitle');
@@ -1472,6 +1486,7 @@
       let replayMode = false;
       let replayCursor = 0;
       let replayReturnResultVisible = false;
+      let importedRecord = false;
       let winningLineIndices = [];
       let searchAborted = false;
       let resultPrimaryAction = null;
@@ -1626,6 +1641,71 @@
         return delta;
       }
 
+      function parseRecord(text) {
+        if (typeof text !== 'string') throw new Error('棋谱内容必须是文本');
+        const moves = [];
+        const seen = new Set();
+        const lines = text.split(/\r\n|\n|\r/);
+
+        for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+          const line = lines[lineIndex].trim();
+          if (line === '' || line.startsWith('#')) continue;
+          const lineNo = lineIndex + 1;
+          const fields = line.split(',');
+          if (fields.length !== 3) throw new Error(`第 ${lineNo} 行需要三个逗号分隔字段`);
+
+          const [rText, cText, player] = fields;
+          if (!/^\d+$/.test(rText) || !/^\d+$/.test(cText)) {
+            throw new Error(`第 ${lineNo} 行坐标不是整数`);
+          }
+          const r = Number(rText);
+          const c = Number(cText);
+          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) {
+            throw new Error(`第 ${lineNo} 行坐标超出 0..14 范围`);
+          }
+          if (player !== 'black' && player !== 'white') {
+            throw new Error(`第 ${lineNo} 行落子方仅支持 black 或 white`);
+          }
+          const expectedPlayer = moves.length % 2 === 0 ? 'black' : 'white';
+          if (player !== expectedPlayer) {
+            throw new Error(`第 ${lineNo} 行落子方顺序错误，应为 ${expectedPlayer}`);
+          }
+
+          const idx = r * SIZE + c;
+          if (seen.has(idx)) throw new Error(`第 ${lineNo} 行坐标重复：(${r},${c})`);
+          seen.add(idx);
+          moves.push({ idx, r, c, player });
+        }
+        return { moves };
+      }
+
+      function stringifyRecord(moves) {
+        if (!Array.isArray(moves)) throw new Error('棋谱必须是落子数组');
+        const lines = [RECORD_HEADER];
+        const seen = new Set();
+
+        for (let i = 0; i < moves.length; i++) {
+          const move = moves[i];
+          if (!move || typeof move !== 'object') throw new Error(`第 ${i + 1} 手格式无效`);
+          const { idx, r, c, player } = move;
+          if (!Number.isInteger(r) || r < 0 || r >= SIZE || !Number.isInteger(c) || c < 0 || c >= SIZE) {
+            throw new Error(`第 ${i + 1} 手坐标超出 0..14 范围`);
+          }
+          if (idx !== r * SIZE + c) throw new Error(`第 ${i + 1} 手索引与坐标不一致`);
+          if (player !== 'black' && player !== 'white') {
+            throw new Error(`第 ${i + 1} 手落子方仅支持 black 或 white`);
+          }
+          const expectedPlayer = i % 2 === 0 ? 'black' : 'white';
+          if (player !== expectedPlayer) {
+            throw new Error(`第 ${i + 1} 手落子方顺序错误，应为 ${expectedPlayer}`);
+          }
+          if (seen.has(idx)) throw new Error(`第 ${i + 1} 手坐标重复：(${r},${c})`);
+          seen.add(idx);
+          lines.push(`${r},${c},${player}`);
+        }
+        return lines.join('\n');
+      }
+
       function loadMatchStats() {
         let raw;
         try {
@@ -1691,11 +1771,17 @@
 
         hintBtn.addEventListener('click', showHint);
         undoBtn.addEventListener('click', undoMove);
-        resetBtn.addEventListener('click', newGame);
+        resetBtn.addEventListener('click', () => newGame());
         soundBtn.addEventListener('click', toggleSound);
         replayPrevBtn.addEventListener('click', () => stepReplay(-1));
         replayNextBtn.addEventListener('click', () => stepReplay(1));
         replayCurrentBtn.addEventListener('click', returnToCurrent);
+        exportRecordBtn.addEventListener('click', exportRecord);
+        importRecordBtn.addEventListener('click', () => {
+          recordImportInput.value = '';
+          recordImportInput.click();
+        });
+        recordImportInput.addEventListener('change', importRecordFromFile);
         resultPrimaryBtn.addEventListener('click', () => {
           if (resultPrimaryAction) resultPrimaryAction();
         });
@@ -1874,8 +1960,8 @@
 
       function updateControls() {
         const playableTurn = isLocalPvp() ? (turn === 'black' || turn === 'white') : turn === 'black';
-        const canPlay = !replayMode && !gameOver && playableTurn;
-        const canUndo = !replayMode && !gameOver && getUndoMoveCount() > 0;
+        const canPlay = !replayMode && !gameOver && !importedRecord && playableTurn;
+        const canUndo = !replayMode && !gameOver && !importedRecord && getUndoMoveCount() > 0;
         hintBtn.disabled = !canPlay;
         undoBtn.disabled = !canUndo;
         updateReplayControls();
@@ -1977,7 +2063,7 @@
       }
 
       function getPreplacedStones() {
-        if (mode !== 'campaign') return [];
+        if (mode !== 'campaign' || importedRecord) return [];
         return CAMPAIGN_LEVELS[selectedLevel].preplaced;
       }
 
@@ -1998,6 +2084,8 @@
         replayPrevBtn.disabled = total === 0 || (replayMode && replayCursor <= 0);
         replayNextBtn.disabled = !replayMode;
         replayCurrentBtn.disabled = !replayMode;
+        exportRecordBtn.disabled = total === 0 || replayMode;
+        importRecordBtn.disabled = false;
 
         if (!replayMode) {
           replayInfo.innerHTML = `<strong>棋谱</strong> · 共 ${total} 手`;
@@ -2031,7 +2119,7 @@
       }
 
       function enterReplay(position) {
-        if (!history.length || position < 0 || position >= history.length) return;
+        if (!history.length || position < 0 || position > history.length) return;
         if (aiTimer) {
           clearTimeout(aiTimer);
           aiTimer = null;
@@ -2062,8 +2150,74 @@
       }
 
       function resumeAiIfNeeded() {
-        if (replayMode || gameOver || isLocalPvp() || turn !== 'white' || aiTimer) return;
+        if (replayMode || gameOver || importedRecord || isLocalPvp() || turn !== 'white' || aiTimer) return;
         aiTimer = setTimeout(aiMove, activeConfig().delay);
+      }
+
+      function exportRecord() {
+        if (!history.length || replayMode) return;
+        const blob = new Blob([stringifyRecord(history)], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'gomoku-record.txt';
+        link.hidden = true;
+        document.body.appendChild(link);
+        try {
+          link.click();
+        } finally {
+          link.remove();
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function importRecordFromFile(event) {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+
+        let text;
+        try {
+          text = await file.text();
+        } catch (error) {
+          setStatus('导入失败', `无法读取文件：${error.message}`, 'lose');
+          return;
+        }
+
+        let parsed;
+        try {
+          parsed = parseRecord(text);
+        } catch (error) {
+          setStatus('导入失败', error.message, 'lose');
+          return;
+        }
+        applyImportedRecord(parsed.moves);
+      }
+
+      function applyImportedRecord(moves) {
+        if (aiTimer) {
+          clearTimeout(aiTimer);
+          aiTimer = null;
+        }
+        newGame({ includePreplaced: false });
+        for (const move of moves) {
+          board[move.r][move.c] = move.player;
+          history.push({ idx: move.idx, r: move.r, c: move.c, player: move.player });
+        }
+        placedCount = moves.length;
+        humanMoveCount = moves.filter((move) => move.player === 'black').length;
+        lastMoveIdx = moves.length ? moves[moves.length - 1].idx : -1;
+        importedRecord = true;
+        updateMetrics();
+
+        if (!moves.length) {
+          updateControls();
+          setStatus('棋谱为空', '未找到有效落子，可重新导入或点击重开', 'human');
+          return;
+        }
+
+        enterReplay(moves.length);
+        setStatus(`已导入棋谱 · 共 ${moves.length} 手`, '只读复盘，点击重开恢复正常对弈', 'human');
       }
 
       function clearBoard() {
@@ -2093,7 +2247,7 @@
         }
       }
 
-      function newGame() {
+      function newGame({ includePreplaced = true } = {}) {
         if (aiTimer) {
           clearTimeout(aiTimer);
           aiTimer = null;
@@ -2105,6 +2259,7 @@
         replayMode = false;
         replayCursor = 0;
         replayReturnResultVisible = false;
+        importedRecord = false;
         winningLineIndices = [];
         placedCount = 0;
         humanMoveCount = 0;
@@ -2113,7 +2268,7 @@
         gameOver = false;
         turn = 'black';
 
-        if (mode === 'campaign') {
+        if (mode === 'campaign' && includePreplaced) {
           const level = CAMPAIGN_LEVELS[selectedLevel];
           for (const [r, c] of level.preplaced) {
             placeStone(r, c, 'white', false);
@@ -2152,7 +2307,7 @@
       }
 
       function handleCellClick(event) {
-        if (replayMode || gameOver) return;
+        if (replayMode || gameOver || importedRecord) return;
         if (!isLocalPvp() && turn !== 'black') return;
         const cell = event.currentTarget;
         const row = Number(cell.dataset.row);
@@ -2198,7 +2353,7 @@
 
       function aiMove() {
         aiTimer = null;
-        if (replayMode || gameOver || isLocalPvp() || turn !== 'white') return;
+        if (replayMode || gameOver || importedRecord || isLocalPvp() || turn !== 'white') return;
 
         const config = activeConfig();
         const move = chooseBestMove(config);
@@ -2406,7 +2561,7 @@
       }
 
       function undoMove() {
-        if (replayMode || gameOver) return;
+        if (replayMode || gameOver || importedRecord) return;
         const undoCount = getUndoMoveCount();
         if (undoCount === 0) return;
         if (aiTimer) {
@@ -2441,7 +2596,7 @@
       }
 
       function showHint() {
-        if (replayMode || gameOver) return;
+        if (replayMode || gameOver || importedRecord) return;
         if (!isLocalPvp() && turn !== 'black') return;
         const idx = chooseHintMove();
         if (idx < 0) return;
@@ -3099,6 +3254,8 @@
         describeWinningLine,
         classifyMatchOutcome,
         parseMatchStats,
+        stringifyRecord,
+        parseRecord,
         DIFFICULTIES
       };
     })();
