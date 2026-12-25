@@ -4,8 +4,6 @@
 
 ## 在线试玩
 
-在仓库的 `Settings -> Pages` 中将 `main` 分支根目录设为发布源，启用后访问：
-
 https://efanpp.github.io/gomoku/
 
 ## 功能
@@ -19,11 +17,10 @@ https://efanpp.github.io/gomoku/
 - 棋型评分、双威胁判断与 Alpha-Beta 搜索 AI
 - 棋谱记录每步坐标与落子方，支持上一步、下一步与返回当前复盘
 - Web Audio API 合成落子音效，可随时静音，无外部音频文件
+- 获胜时播放连线描线动效与棋子依次弹跳，并标注五子连线方向（横 / 竖 / 斜）与起止坐标
+- 对战次数统计（总场次与玩家胜负），独立本地存档，重开与复盘不重复计数
 - 落点提示、悔棋、重开与胜利连线高亮
-- 获胜时展示连线描线、棋子依次弹跳光环与结果卡入场动效，并遵循减少动态效果设置
-- 自动识别并用方向与起止坐标标注横向、纵向或斜向五子连线
-- 本地累计记录对战总局数、玩家胜局与和棋，重启后保留
-- 适配桌面和手机屏幕
+- 适配桌面和手机屏幕，尊重系统「减少动态效果」设置
 - 单文件 HTML/CSS/JS，无外部依赖
 
 ## 操作
@@ -44,20 +41,3 @@ https://efanpp.github.io/gomoku/
 
 - `五子棋.html`：完整游戏页面
 - `index.html`：GitHub Pages 入口
-
-## 三方协作开发（WorkBuddy × Codex × 豆包）
-
-完整说明见 `COLLABORATION.md`（设计、操作手册、实战记录与排错）；可执行契约见 `AGENTS.md` 与 `.collab/contract.md`，文件总线位于 `.collab/`。
-
-```bash
-python scripts/doubao_bridge.py --ensure-cdp   # 首次启用豆包客户端 CDP（会重启一次客户端）
-python scripts/doubao_bridge.py --health        # 检查豆包通道
-python scripts/doubao_bridge.py --ask-file .collab/reviews/R1.prompt.md --out .collab/reviews/R1.md
-python scripts/dispatch_codex.py .collab/tasks/TASK-001.md   # 派发五段式工单给 Codex
-python scripts/verify.py .collab/tasks/TASK-001.md           # 白名单审计 + 核心回归
-python scripts/show_session.py --resume TASK-001             # 在 Codex 交互界面恢复该工单会话
-python scripts/dispatch_codex.py --queue <APP_THREAD_ID> .collab/tasks/TASK-003.md  # 实时队列模式，Codex 桌面 App 同步显示
-node tests/core.test.js                                      # 10 项规则/AI/功能核心回归
-```
-
-流程：豆包独立评审/出用例 → 总控拆工单 → Codex 实现 → 快照审计与回归 → 豆包复核。
