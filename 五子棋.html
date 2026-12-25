@@ -103,6 +103,7 @@
       display: flex;
       align-items: stretch;
       gap: 8px;
+      flex: 0 0 auto;
     }
 
     .metric {
@@ -152,6 +153,7 @@
     }
 
     #board {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(15, var(--cell));
       grid-template-rows: repeat(15, var(--cell));
@@ -263,7 +265,39 @@
 
     .cell.winning .stone {
       box-shadow: 0 0 0 2px #e06043, 0 0 15px rgba(224, 96, 67, .78);
-      animation: winPulse .8s ease-in-out infinite alternate;
+    }
+
+    .cell.winning.win-motion .stone {
+      animation: winStonePop .56s cubic-bezier(.2, .8, .25, 1.25) both;
+      animation-delay: calc(var(--win-order, 0) * 70ms);
+    }
+
+    .winning-line-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .winning-line-overlay.is-hidden {
+      display: none;
+    }
+
+    .winning-line-stroke {
+      fill: none;
+      stroke: #e06043;
+      stroke-width: .14;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      filter: drop-shadow(0 0 4px rgba(224, 96, 67, .95));
+    }
+
+    .winning-line-overlay.is-animating .winning-line-stroke {
+      animation: winLineDraw .48s ease-out both;
     }
 
     .cell.forbidden {
@@ -277,9 +311,16 @@
       cursor: default;
     }
 
-    @keyframes winPulse {
-      from { filter: brightness(1); }
-      to { filter: brightness(1.16); }
+    @keyframes winLineDraw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes winStonePop {
+      0% { transform: scale(1); }
+      36% { transform: scale(1.22) translateY(-7%); }
+      68% { transform: scale(.94); }
+      100% { transform: scale(1); }
     }
 
     @keyframes forbiddenFlash {
@@ -432,6 +473,10 @@
       transform: translate(-50%, -50%);
       animation: resultIn .2s ease-out;
       backdrop-filter: blur(8px);
+    }
+
+    .result-card.no-motion {
+      animation: none;
     }
 
     @keyframes resultIn {
@@ -907,8 +952,9 @@
       }
 
       .masthead {
-        align-items: flex-start;
-        gap: 10px;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
         margin-bottom: 14px;
       }
 
@@ -921,8 +967,13 @@
       .brand h1 { font-size: 21px; }
       .brand p { font-size: 11px; }
 
+      .metrics {
+        width: 100%;
+      }
+
       .metric {
-        min-width: auto;
+        min-width: 0;
+        flex: 1 1 0;
         padding: 5px 8px;
       }
 
@@ -956,6 +1007,14 @@
         padding-inline: 5px;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cell.winning .stone,
+      .winning-line-overlay.is-animating .winning-line-stroke,
+      .result-card {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -976,6 +1035,10 @@
         <div class="metric">
           <span id="moveMetricLabel">你的手数</span>
           <strong id="moveMetric">0 手</strong>
+        </div>
+        <div class="metric">
+          <span>累计对战</span>
+          <strong id="matchStatsMetric">0 局 · 0 胜</strong>
         </div>
       </div>
     </header>
@@ -1121,6 +1184,55 @@
       const CANDIDATE_OFFSETS = [];
       const STAR_POINTS = new Set([3 * SIZE + 3, 3 * SIZE + 11, 7 * SIZE + 7, 11 * SIZE + 3, 11 * SIZE + 11]);
       const STORAGE_KEY = 'gomoku_campaign_progress_v1';
+      const MATCH_STATS_KEY = 'gomoku_match_stats_v1';
+      const MATCH_STAT_KEYS = ['total', 'win', 'loss', 'draw'];
+
+      function describeWinningLine(line) {
+        if (!Array.isArray(line) || line.length < 5) {
+          throw new Error('获胜连线至少需要包含 5 个棋子索引');
+        }
+
+        const seen = new Set();
+        const points = line.map((index) => {
+          if (!Number.isInteger(index) || index < 0 || index >= SIZE * SIZE) {
+            throw new Error(`获胜连线包含非法棋子索引：${index}`);
+          }
+          if (seen.has(index)) throw new Error(`获胜连线包含重复棋子索引：${index}`);
+          seen.add(index);
+          return { index, r: Math.floor(index / SIZE), c: index % SIZE };
+        }).sort((a, b) => a.r - b.r || a.c - b.c);
+
+        const first = points[0];
+        const last = points[points.length - 1];
+        let direction;
+        let label;
+
+        if (points.every((point) => point.r === first.r)) {
+          direction = 'horizontal';
+          label = '横向五连';
+        } else if (points.every((point) => point.c === first.c)) {
+          direction = 'vertical';
+          label = '纵向五连';
+        } else if (points.every((point) => point.r - point.c === first.r - first.c)) {
+          direction = 'diagonal-down';
+          label = '斜向五连（左上→右下）';
+        } else if (points.every((point) => point.r + point.c === first.r + first.c)) {
+          direction = 'diagonal-up';
+          label = '斜向五连（右上→左下）';
+        } else {
+          throw new Error('获胜连线不在同一直线上');
+        }
+
+        const start = { r: first.r, c: first.c };
+        const end = { r: last.r, c: last.c };
+        return {
+          direction,
+          label,
+          start,
+          end,
+          text: `${label} · (${start.r},${start.c})→(${end.r},${end.c})`
+        };
+      }
 
       const VARIANTS = {
         standard: {
@@ -1307,6 +1419,7 @@
       const modeMetricEl = document.getElementById('modeMetric');
       const moveMetricLabel = document.getElementById('moveMetricLabel');
       const moveMetricEl = document.getElementById('moveMetric');
+      const matchStatsMetricEl = document.getElementById('matchStatsMetric');
       const variantGrid = document.getElementById('variantGrid');
       const variantDescription = document.getElementById('variantDescription');
       const difficultySection = document.getElementById('difficultySection');
@@ -1364,6 +1477,7 @@
       let resultPrimaryAction = null;
       let resultSecondaryAction = null;
       let campaignProgress = loadProgress();
+      let matchStats = loadMatchStats();
 
       selectedLevel = getInitialLevel();
 
@@ -1398,6 +1512,13 @@
           cells.push(cell);
         }
       }
+
+      const winningLineOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      winningLineOverlay.setAttribute('class', 'winning-line-overlay');
+      winningLineOverlay.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
+      winningLineOverlay.setAttribute('aria-hidden', 'true');
+      winningLineOverlay.classList.add('is-hidden');
+      boardEl.appendChild(winningLineOverlay);
 
       renderGameplayUI();
       renderDifficultyUI();
@@ -1441,6 +1562,94 @@
         return typeof DOMException !== 'undefined'
           && error instanceof DOMException
           && recoverableNames.includes(error.name);
+      }
+
+      function emptyMatchStats() {
+        return { total: 0, win: 0, loss: 0, draw: 0 };
+      }
+
+      function parseMatchStats(raw) {
+        const stats = emptyMatchStats();
+        if (typeof raw !== 'string' || raw.trim() === '') return stats;
+
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (error) {
+          if (error instanceof SyntaxError) return stats;
+          throw error;
+        }
+
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return stats;
+        const hasCurrentField = MATCH_STAT_KEYS.some((key) => Object.prototype.hasOwnProperty.call(parsed, key));
+        if (!hasCurrentField) return stats;
+
+        for (const key of MATCH_STAT_KEYS) {
+          const value = parsed[key];
+          stats[key] = typeof value === 'number'
+            && Number.isFinite(value)
+            && Number.isInteger(value)
+            && value >= 0
+            ? value
+            : 0;
+        }
+        return stats;
+      }
+
+      function classifyMatchOutcome(winner, context) {
+        if (!['black', 'white', 'draw'].includes(winner)) {
+          throw new Error(`未知对局结果：${winner}`);
+        }
+        if (!context || typeof context !== 'object') {
+          throw new Error('对局归类需要提供模式与玩法上下文');
+        }
+        const { mode: outcomeMode, gameplay: outcomeGameplay } = context;
+        if (outcomeMode !== 'casual' && outcomeMode !== 'campaign') {
+          throw new Error(`未知模式：${outcomeMode}`);
+        }
+        if (!Object.prototype.hasOwnProperty.call(VARIANTS, outcomeGameplay)) {
+          throw new Error(`未知玩法：${outcomeGameplay}`);
+        }
+
+        const delta = emptyMatchStats();
+        delta.total = 1;
+        if (winner === 'draw') {
+          delta.draw = 1;
+          return delta;
+        }
+
+        const localPvp = outcomeMode === 'casual' && outcomeGameplay === 'pvp';
+        if (!localPvp) {
+          if (winner === 'black') delta.win = 1;
+          else delta.loss = 1;
+        }
+        return delta;
+      }
+
+      function loadMatchStats() {
+        let raw;
+        try {
+          raw = window.localStorage.getItem(MATCH_STATS_KEY);
+        } catch (error) {
+          if (!isRecoverableStorageError(error)) throw error;
+          return emptyMatchStats();
+        }
+        return parseMatchStats(raw);
+      }
+
+      function saveMatchStats() {
+        try {
+          window.localStorage.setItem(MATCH_STATS_KEY, JSON.stringify(matchStats));
+        } catch (error) {
+          if (!isRecoverableStorageError(error)) throw error;
+        }
+      }
+
+      function recordMatchOutcome(winner) {
+        const delta = classifyMatchOutcome(winner, { mode, gameplay });
+        for (const key of MATCH_STAT_KEYS) matchStats[key] += delta[key];
+        saveMatchStats();
+        updateMetrics();
       }
 
       function isLevelUnlocked(index) {
@@ -1619,6 +1828,7 @@
         }
         moveMetricLabel.textContent = isLocalPvp() ? '总手数' : '你的手数';
         moveMetricEl.textContent = `${isLocalPvp() ? history.length : humanMoveCount} 手`;
+        matchStatsMetricEl.textContent = `${matchStats.total} 局 · ${matchStats.win} 胜`;
       }
 
       function setStatus(title, text, tone) {
@@ -1722,10 +1932,34 @@
         oscillator.stop(now + 0.075);
       }
 
+      function hideWinningLineOverlay() {
+        winningLineOverlay.classList.add('is-hidden');
+        winningLineOverlay.classList.remove('is-animating');
+        winningLineOverlay.innerHTML = '';
+      }
+
+      function renderWinningLineOverlay(line, animate = false) {
+        if (!line.length) {
+          hideWinningLineOverlay();
+          return null;
+        }
+        const description = describeWinningLine(line);
+        const x1 = description.start.c + 0.5;
+        const y1 = description.start.r + 0.5;
+        const x2 = description.end.c + 0.5;
+        const y2 = description.end.r + 0.5;
+        winningLineOverlay.classList.remove('is-animating');
+        winningLineOverlay.innerHTML = `<line class="winning-line-stroke" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" pathLength="1"/>`;
+        winningLineOverlay.classList.remove('is-hidden');
+        if (animate) winningLineOverlay.classList.add('is-animating');
+        return description;
+      }
+
       function clearVisualBoard() {
         for (let idx = 0; idx < cells.length; idx++) {
           cells[idx].className = STAR_POINTS.has(idx) ? 'cell star-point' : 'cell';
         }
+        hideWinningLineOverlay();
       }
 
       function renderLiveBoard() {
@@ -1738,6 +1972,7 @@
         if (lastMoveIdx >= 0) cells[lastMoveIdx].classList.add('last-move');
         if (gameOver) {
           for (const idx of winningLineIndices) cells[idx].classList.add('winning');
+          renderWinningLineOverlay(winningLineIndices);
         }
       }
 
@@ -1808,6 +2043,7 @@
         replayMode = true;
         replayCursor = position;
         boardFrame.classList.add('is-replay');
+        hideWinningLineOverlay();
         renderReplayPosition(position);
         updateControls();
       }
@@ -1818,6 +2054,7 @@
         replayCursor = history.length;
         boardFrame.classList.remove('is-replay');
         renderLiveBoard();
+        resultCard.classList.add('no-motion');
         resultCard.hidden = !(replayReturnResultVisible && gameOver);
         replayReturnResultVisible = false;
         updateControls();
@@ -1830,6 +2067,7 @@
       }
 
       function clearBoard() {
+        hideWinningLineOverlay();
         for (let r = 0; r < SIZE; r++) {
           for (let c = 0; c < SIZE; c++) {
             const idx = r * SIZE + c;
@@ -1998,7 +2236,12 @@
       }
 
       function finishGame(winner, winningLine = []) {
+        if (gameOver) return;
+        if (winner !== 'draw' && winningLine.length < 5) {
+          throw new Error('非平局终局必须提供完整获胜连线');
+        }
         gameOver = true;
+        recordMatchOutcome(winner);
         turn = null;
         if (aiTimer) {
           clearTimeout(aiTimer);
@@ -2007,7 +2250,15 @@
         clearHint();
         clearForbiddenMark();
         winningLineIndices = winningLine.slice();
-        for (const idx of winningLine) cells[idx].classList.add('winning');
+        let winningLineText = '';
+        if (winningLineIndices.length) {
+          const winningDescription = renderWinningLineOverlay(winningLineIndices, true);
+          winningLineText = winningDescription.text;
+          winningLineIndices.forEach((idx, order) => {
+            cells[idx].classList.add('winning', 'win-motion');
+            cells[idx].style.setProperty('--win-order', String(order));
+          });
+        }
         updateControls();
 
         if (winner === 'draw') {
@@ -2023,15 +2274,15 @@
 
         if (mode === 'campaign') {
           if (winner === 'black') {
-            finishCampaignWin();
+            finishCampaignWin(winningLineText);
             return;
           }
           const opponent = activeOpponentName();
-          setStatus('挑战失败', '白棋抢先连成五子，重新调整落点', 'lose');
+          setStatus('挑战失败', `白棋形成${winningLineText}，重新调整落点`, 'lose');
           showResult({
             kicker: '闯关失利',
             title: '差一步',
-            text: `${opponent}抢先连成五子。观察防线，再次挑战。`,
+            text: `${opponent}抢先形成${winningLineText}。观察防线，再次挑战。`,
             primary: { label: '重新挑战', action: newGame }
           });
           return;
@@ -2043,11 +2294,11 @@
 
         if (isLocalPvp()) {
           const winnerName = winner === 'black' ? '黑棋' : '白棋';
-          setStatus(`${winnerName}获胜`, `${history.length} 手连成五子，本局结束`, 'win');
+          setStatus(`${winnerName}获胜`, `完成${winningLineText}，本局结束`, 'win');
           showResult({
             kicker: '双人同屏',
             title: `${winnerName}五连`,
-            text: `${winnerName}率先完成五连，本局获胜。`,
+            text: `${winnerName}完成${winningLineText}，本局获胜。`,
             primary: { label: '再来一局', action: newGame }
           });
           return;
@@ -2057,38 +2308,38 @@
           const winnerName = winner === 'black' ? '黑棋' : '白棋';
           const loserName = winner === 'black' ? '白棋' : '黑棋';
           const humanWon = winner === 'black';
-          setStatus(`${winnerName}获胜 · 反五`, `${loserName}率先形成五连，按规则判负`, humanWon ? 'win' : 'lose');
+          setStatus(`${winnerName}获胜 · 反五`, `${loserName}形成${winningLineText}，按规则判负`, humanWon ? 'win' : 'lose');
           showResult({
             kicker: '反五子棋',
             title: `${winnerName}胜出`,
-            text: `${loserName}率先连成五子，按反五子棋规则判负。`,
+            text: `${loserName}形成${winningLineText}，按反五子棋规则判负。`,
             primary: { label: '再来一局', action: newGame }
           });
           return;
         }
 
         if (winner === 'black') {
-          const ruleText = variant === 'renju' ? '在禁手规则下合法连成五子' : '连成五子';
-          setStatus('黑棋获胜', `${humanMoveCount} 手${ruleText}，战胜${opponent}`, 'win');
+          const ruleText = variant === 'renju' ? '，全程遵守禁手规则' : '';
+          setStatus('黑棋获胜', `${humanMoveCount} 手完成${winningLineText}${ruleText}，战胜${opponent}`, 'win');
           showResult({
             kicker: '对局胜利',
             title: '五子连珠',
-            text: `你用 ${humanMoveCount} 手战胜了${opponent}${variant === 'renju' ? '，全程遵守禁手规则' : ''}。`,
+            text: `${winningLineText}；你用 ${humanMoveCount} 手战胜了${opponent}${variant === 'renju' ? '，全程遵守禁手规则' : ''}。`,
             primary: { label: '再来一局', action: newGame }
           });
           return;
         }
 
-        setStatus('白棋获胜', `${opponent}完成五连，本局结束`, 'lose');
+        setStatus('白棋获胜', `${opponent}形成${winningLineText}，本局结束`, 'lose');
         showResult({
           kicker: '对局结束',
           title: '白棋五连',
-          text: `${opponent}抢先连成五子，换个落点再战。`,
+          text: `${opponent}抢先形成${winningLineText}，换个落点再战。`,
           primary: { label: '再来一局', action: newGame }
         });
       }
 
-      function finishCampaignWin() {
+      function finishCampaignWin(winningLineText) {
         const level = CAMPAIGN_LEVELS[selectedLevel];
         const profile = activeConfig();
         const stars = getStarRating(level.par, humanMoveCount);
@@ -2097,14 +2348,14 @@
         renderCampaignUI();
         updateMetrics();
 
-        setStatus('闯关成功', `第 ${selectedLevel + 1} 关 ${level.title} · ${stars} 星`, 'win');
+        setStatus('闯关成功', `第 ${selectedLevel + 1} 关 ${level.title} · ${stars} 星 · ${winningLineText}`, 'win');
 
         const hasNext = selectedLevel < CAMPAIGN_LEVELS.length - 1;
         const starText = '★'.repeat(stars) + '☆'.repeat(3 - stars);
         showResult({
           kicker: hasNext ? '关卡通过' : '棋圣之路完成',
           title: hasNext ? `第 ${selectedLevel + 1} 关达成` : '棋圣试炼通过',
-          text: `用 ${humanMoveCount} 手战胜${profile.opponent}。${stars === 3 ? '落子利落，拿下三星。' : '距离三星只差更少的落子。'}`,
+          text: `${winningLineText}；用 ${humanMoveCount} 手战胜${profile.opponent}。${stars === 3 ? '落子利落，拿下三星。' : '距离三星只差更少的落子。'}`,
           stars: starText,
           primary: hasNext
             ? { label: '进入下一关', action: () => { selectedLevel++; newGame(); } }
@@ -2124,7 +2375,7 @@
       function showResult(result) {
         resultKicker.textContent = result.kicker;
         resultTitle.textContent = result.title;
-        resultText.textContent = result.text;
+        resultText.textContent = `${result.text} · 累计第 ${matchStats.total} 局`;
         resultStars.hidden = !result.stars;
         resultStars.textContent = result.stars || '';
         resultPrimaryBtn.textContent = result.primary.label;
@@ -2136,6 +2387,7 @@
         } else {
           resultSecondaryAction = null;
         }
+        resultCard.classList.remove('no-motion');
         resultCard.hidden = false;
       }
 
@@ -2834,6 +3086,21 @@
 
         return idxToMove(searchBestMove(state, candidates, config, variant));
       }
+
+      window.__GOMOKU_CORE__ = {
+        SIZE,
+        BLACK,
+        WHITE,
+        EMPTY,
+        isPlacementLegal,
+        getForbiddenTypeAfterPlacement,
+        classifyPlacedMove,
+        chooseBestMove,
+        describeWinningLine,
+        classifyMatchOutcome,
+        parseMatchStats,
+        DIFFICULTIES
+      };
     })();
   </script>
 </body>
