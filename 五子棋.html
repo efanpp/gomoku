@@ -1016,6 +1016,296 @@
         animation: none !important;
       }
     }
+
+    /* ===== 新中式改版（2026-12-30）：深墨绿山水 + 木纹棋盘 + 金边面板，只改样式 ===== */
+    :root {
+      --bg: #0c1e19;
+      --panel: #122a23;
+      --ink: #f0e6d2;
+      --muted: #a9bbae;
+      --line: rgba(201, 162, 75, .38);
+      --accent: #c9a24b;
+      --accent-dark: #a8823a;
+      --accent-soft: rgba(201, 162, 75, .16);
+      --warm: #d98e4a;
+      --danger: #c05244;
+      --gold: #d9b45c;
+      --board: #dcb87a;
+      --board-line: #6b4a26;
+      --board-edge: #3d2812;
+      --cell: clamp(18px, calc((100vw - 34px) / 15), 34px);
+    }
+
+    body {
+      position: relative;
+      background:
+        radial-gradient(circle at 86% 6%, rgba(240, 230, 200, .20) 0 46px, rgba(240, 230, 200, .05) 90px, transparent 150px),
+        radial-gradient(ellipse 90% 55% at 50% -10%, #1d4034 0%, transparent 60%),
+        linear-gradient(180deg, #10261f 0%, #0c1e19 55%, #081511 100%);
+      background-attachment: fixed;
+    }
+
+    /* 远山剪影（收淡，不抢棋盘） */
+    body::before {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 34vh;
+      background: linear-gradient(180deg, rgba(24, 56, 45, .55), rgba(6, 17, 13, .9));
+      clip-path: polygon(0 72%, 9% 48%, 17% 64%, 26% 34%, 35% 58%, 44% 40%, 53% 66%, 62% 30%, 71% 56%, 80% 42%, 89% 62%, 100% 46%, 100% 100%, 0 100%);
+      pointer-events: none;
+    }
+
+    button:focus-visible,
+    .cell:focus-visible {
+      outline-color: rgba(217, 180, 92, .55);
+    }
+
+    .game-shell {
+      position: relative;
+      z-index: 1;
+      width: min(1100px, 100%);
+    }
+
+    .masthead {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 0 rgba(201, 162, 75, .18);
+    }
+
+    .brand-seal {
+      border: 1px solid rgba(240, 214, 150, .5);
+      border-radius: 7px;
+      background: linear-gradient(145deg, #c04536, #93301f);
+      color: #f7ecd4;
+      transform: rotate(-2deg);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(247, 236, 212, .22);
+    }
+
+    .brand h1 {
+      color: #f3e9d2;
+      font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+      font-size: 30px;
+      letter-spacing: .22em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+    }
+
+    .brand p {
+      color: var(--muted);
+      letter-spacing: .3em;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(18, 42, 35, .78);
+      box-shadow: inset 0 1px 0 rgba(240, 230, 200, .06);
+    }
+
+    .metric strong { color: #ecd9a8; }
+
+    .game-layout {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
+    }
+
+    /* 木纹厚边框棋盘 */
+    .board-frame {
+      padding: 18px;
+      border: 1px solid #7a5626;
+      border-radius: 14px;
+      background:
+        repeating-linear-gradient(93deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 11px),
+        linear-gradient(145deg, #6d4a22, #4a3013 55%, #5d3e1a);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, .55),
+        inset 0 1px 0 rgba(255, 226, 160, .35),
+        inset 0 -3px 8px rgba(0, 0, 0, .45);
+    }
+
+    #board {
+      border: 3px solid var(--board-edge);
+      border-radius: 3px;
+      background:
+        repeating-linear-gradient(90deg, rgba(122, 82, 36, .10) 0 2px, transparent 2px 9px),
+        repeating-linear-gradient(0deg, rgba(122, 82, 36, .05) 0 1px, transparent 1px 13px),
+        linear-gradient(135deg, #e8c687 0%, #dcb87a 52%, #cfa15c 100%);
+      box-shadow: inset 0 0 34px rgba(101, 64, 24, .38);
+    }
+
+    .cell:not(.black):not(.white):hover { background: rgba(255, 240, 200, .28); }
+
+    /* 悬停半透明预览子 */
+    .cell:not(.black):not(.white):hover .stone {
+      opacity: .45;
+      transform: scale(.92);
+      background: radial-gradient(circle at 34% 28%, #6a736e 0%, #1a211f 58%, #030504 100%);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
+    }
+
+    .cell.hint {
+      background: rgba(201, 162, 75, .30);
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .cell.black .stone {
+      background: radial-gradient(circle at 32% 26%, #7b857f 0%, #232b28 52%, #020403 100%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, .55), inset 0 -2px 4px rgba(255, 255, 255, .08);
+    }
+
+    .cell.white .stone {
+      background: radial-gradient(circle at 32% 26%, #ffffff 0%, #f2ecdd 58%, #c7bda6 100%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, .45);
+    }
+
+    /* 玩家条 / 状态条 */
+    .status-bar,
+    .replay-bar {
+      width: calc(var(--cell) * 15 + 42px);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(24, 52, 43, .92), rgba(14, 34, 28, .92));
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(240, 230, 200, .07);
+    }
+
+    .status-bar { border-left: 4px solid var(--accent); }
+    .status-copy strong { color: #f3e9d2; letter-spacing: .06em; }
+    .turn-dot { box-shadow: 0 0 0 2px rgba(217, 180, 92, .55), 0 2px 5px rgba(0, 0, 0, .5); }
+
+    .replay-btn,
+    .sound-btn,
+    .tool-btn {
+      border-color: var(--line);
+      background: rgba(240, 230, 200, .05);
+      color: var(--ink);
+    }
+
+    .replay-btn:hover:not(:disabled),
+    .sound-btn:hover,
+    .tool-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .replay-btn:disabled,
+    .tool-btn:disabled {
+      color: #71837a;
+      background: rgba(0, 0, 0, .18);
+    }
+
+    .sound-btn { color: #ecd9a8; }
+    .sound-btn.is-muted { color: var(--muted); background: rgba(0, 0, 0, .18); }
+
+    /* 胜利弹窗 */
+    .result-card {
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(26, 54, 45, .97), rgba(13, 32, 26, .97));
+      box-shadow: 0 24px 56px rgba(0, 0, 0, .6), inset 0 0 0 3px rgba(201, 162, 75, .14);
+      color: var(--ink);
+    }
+
+    .result-card h2 {
+      font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+      letter-spacing: .14em;
+      color: #f3e9d2;
+    }
+
+    .primary-btn {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #dcb95f, #b98f38);
+      color: #241a05;
+      font-weight: 700;
+    }
+
+    .primary-btn:hover { background: linear-gradient(180deg, #e8ca77, #c9a24b); }
+
+    .secondary-btn {
+      border-color: var(--line);
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .secondary-btn:hover { background: var(--accent-soft); }
+
+    /* 右侧深色金边设置面板 */
+    .side-panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(22, 48, 40, .94), rgba(12, 30, 25, .94));
+      box-shadow: 0 20px 46px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(240, 230, 200, .07);
+    }
+
+    .eyebrow { color: var(--accent); letter-spacing: .24em; }
+    .panel-heading h2 { color: #f3e9d2; letter-spacing: .1em; }
+    .section-title { color: #e8dcc0; letter-spacing: .12em; }
+
+    .mode-switch {
+      border: 1px solid rgba(201, 162, 75, .25);
+      background: rgba(0, 0, 0, .28);
+    }
+
+    .mode-btn.is-active {
+      background: linear-gradient(180deg, #dcb95f, #b98f38);
+      color: #241a05;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .4);
+    }
+
+    .variant-option,
+    .difficulty-option,
+    .level-btn {
+      border-color: rgba(201, 162, 75, .28);
+      background: rgba(240, 230, 200, .04);
+      color: var(--ink);
+    }
+
+    .variant-option:hover,
+    .difficulty-option:hover:not(:disabled),
+    .level-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(201, 162, 75, .10);
+    }
+
+    .variant-option.is-active,
+    .difficulty-option.is-active,
+    .level-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #f3e9d2;
+      box-shadow: inset 0 0 0 1px var(--accent), 0 0 14px rgba(201, 162, 75, .22);
+    }
+
+    .variant-description {
+      border: 1px solid rgba(201, 162, 75, .18);
+      background: rgba(0, 0, 0, .22);
+    }
+
+    .difficulty-top small,
+    .level-detail-tag { color: var(--gold); }
+
+    .level-btn:disabled {
+      background: rgba(0, 0, 0, .2);
+      color: #71837a;
+    }
+
+    .level-lock { color: #71837a; }
+    .campaign-progress strong,
+    .level-meta strong { color: #ecd9a8; }
+
+    @media (max-width: 820px) {
+      .game-layout { grid-template-columns: minmax(0, 1fr); }
+      .side-panel { width: min(560px, 100%); margin-inline: auto; }
+    }
+
+    @media (max-width: 520px) {
+      .board-frame { padding: 10px; border-radius: 10px; }
+      .status-bar,
+      .replay-bar { width: calc(var(--cell) * 15 + 26px); }
+      .brand h1 { font-size: 23px; }
+    }
   </style>
 </head>
 <body>
