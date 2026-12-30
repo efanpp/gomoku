@@ -1306,6 +1306,309 @@
       .replay-bar { width: calc(var(--cell) * 15 + 26px); }
       .brand h1 { font-size: 23px; }
     }
+
+    /* ===== 新中式改版 v2（2026-12-30）：按效果图重排版面，只改样式与装饰 ===== */
+    :root {
+      --cell: clamp(20px, calc((100vw - 522px) / 15), 41px);
+      --board-w: calc(var(--cell) * 15 + 64px);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 79% 7%, rgba(246, 236, 205, .95) 0 52px, rgba(240, 228, 190, .35) 78px, rgba(240, 228, 190, .08) 140px, transparent 210px),
+        radial-gradient(ellipse 70% 42% at 18% -6%, rgba(46, 96, 78, .55) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 38% at 92% 30%, rgba(30, 74, 60, .5) 0%, transparent 65%),
+        linear-gradient(180deg, #14332a 0%, #0d241d 48%, #071510 100%);
+      background-attachment: fixed;
+    }
+
+    /* 两层远山：后层淡、前层深，明显但不压棋盘 */
+    body::before {
+      height: 58vh;
+      background: linear-gradient(180deg, rgba(38, 82, 68, .5), rgba(10, 30, 24, .85));
+      clip-path: polygon(0 78%, 7% 52%, 14% 68%, 22% 38%, 30% 62%, 38% 44%, 47% 70%, 55% 36%, 63% 60%, 71% 42%, 79% 66%, 87% 40%, 94% 60%, 100% 48%, 100% 100%, 0 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36vh;
+      background: linear-gradient(180deg, rgba(16, 44, 36, .75), rgba(4, 13, 10, .96));
+      clip-path: polygon(0 62%, 10% 34%, 19% 58%, 28% 26%, 37% 54%, 46% 38%, 55% 64%, 64% 28%, 73% 56%, 82% 36%, 91% 58%, 100% 40%, 100% 100%, 0 100%);
+      pointer-events: none;
+    }
+
+    .game-shell {
+      width: min(1320px, 100%);
+      padding: 10px 26px 30px;
+    }
+
+    /* 左侧竖排题字 */
+    .game-shell::before {
+      content: "落子无悔 · 观棋有道";
+      position: absolute;
+      left: -6px;
+      top: 300px;
+      writing-mode: vertical-rl;
+      letter-spacing: .55em;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 15px;
+      color: rgba(217, 180, 92, .55);
+      pointer-events: none;
+    }
+
+    /* 顶部：大标题居中，指标退到右上角 */
+    .masthead {
+      position: relative;
+      justify-content: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+    }
+
+    .brand { flex-direction: column; gap: 2px; text-align: center; }
+
+    .brand-seal {
+      position: absolute;
+      left: 4px;
+      top: 8px;
+      width: 42px;
+      height: 42px;
+      font-size: 24px;
+    }
+
+    .brand h1 {
+      font-size: 54px;
+      letter-spacing: .3em;
+      text-indent: .3em;
+      background: linear-gradient(180deg, #f6e3ae 0%, #dcb95f 55%, #a87f33 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .55));
+    }
+
+    .brand p {
+      margin-top: 2px;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 14px;
+      letter-spacing: .5em;
+      text-indent: .5em;
+      color: #cdbb8d;
+    }
+
+    .metrics {
+      position: absolute;
+      right: 0;
+      top: 6px;
+      gap: 6px;
+    }
+
+    .metric { min-width: 0; padding: 5px 10px; }
+    .metric strong { font-size: 12px; }
+
+    .game-layout {
+      grid-template-columns: minmax(0, 1fr) 368px;
+      gap: 30px;
+    }
+
+    .board-stage { gap: 10px; }
+
+    /* 上下玩家条（效果图同款：头像圈+名字段位+棋子+轮次提示） */
+    .player-bar {
+      width: var(--board-w);
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 18px 8px 10px;
+      border: 1px solid rgba(201, 162, 75, .45);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(26, 54, 45, .92), rgba(11, 28, 23, .94));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(240, 230, 200, .08);
+      transition: box-shadow .35s ease, border-color .35s ease;
+    }
+
+    .player-avatar {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid rgba(217, 180, 92, .75);
+      background: radial-gradient(circle at 35% 30%, #2e5a4b, #122a23 72%);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 22px;
+      color: #f0dfae;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .5);
+    }
+
+    .player-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .player-meta strong {
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 20px;
+      letter-spacing: .12em;
+      color: #f3e9d2;
+      white-space: nowrap;
+    }
+    .player-meta strong em {
+      font-style: normal;
+      font-size: 12px;
+      padding: 1px 7px;
+      border: 1px solid rgba(217, 180, 92, .7);
+      border-radius: 999px;
+      color: #ecd9a8;
+      vertical-align: 3px;
+    }
+    .player-meta small { font-size: 12px; letter-spacing: .14em; color: #b7c4b2; white-space: nowrap; }
+
+    .player-stone {
+      width: 24px;
+      height: 24px;
+      margin-left: auto;
+      flex: 0 0 auto;
+      border-radius: 50%;
+    }
+    .player-stone--white {
+      background: radial-gradient(circle at 34% 28%, #fff, #e9e1cd 60%, #b9ad92);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, .5);
+    }
+    .player-stone--black {
+      background: radial-gradient(circle at 34% 28%, #7b857f, #1c2421 58%, #020403);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, .55);
+    }
+
+    .turn-tag {
+      min-width: 104px;
+      text-align: center;
+      padding: 6px 12px;
+      border: 1px solid rgba(201, 162, 75, .4);
+      border-radius: 999px;
+      background: rgba(0, 0, 0, .3);
+      font-size: 13px;
+      letter-spacing: .18em;
+      color: #a9bbae;
+      white-space: nowrap;
+    }
+    .turn-tag--white::after { content: "等待中"; }
+    .turn-tag--black::after { content: "轮到你落子"; }
+
+    /* 轮到谁，谁的玩家条发金光（借状态条 data-tone，不动 JS） */
+    .board-stage:has(.status-bar[data-tone="human"]) .player-bar--black,
+    .board-stage:has(.status-bar[data-tone="ai"]) .player-bar--white {
+      border-color: rgba(230, 196, 110, .95);
+      box-shadow: 0 0 0 1px rgba(230, 196, 110, .55), 0 0 26px rgba(217, 180, 92, .45), 0 14px 30px rgba(0, 0, 0, .5);
+    }
+    .board-stage:has(.status-bar[data-tone="ai"]) .turn-tag--white::after { content: "思考中…"; }
+    .board-stage:has(.status-bar[data-tone="ai"]) .turn-tag--black::after { content: "等待对方"; }
+    .board-stage:has(.status-bar[data-tone="human"]) .turn-tag--black,
+    .board-stage:has(.status-bar[data-tone="ai"]) .turn-tag--white {
+      color: #f6e3ae;
+      border-color: rgba(230, 196, 110, .8);
+      background: rgba(201, 162, 75, .16);
+    }
+
+    /* 棋盘：加大 + 厚木框 + 坐标字母 */
+    .board-frame {
+      padding: 30px 32px;
+      border-radius: 16px;
+      box-shadow:
+        0 34px 70px rgba(0, 0, 0, .62),
+        inset 0 1px 0 rgba(255, 226, 160, .4),
+        inset 0 0 0 1px rgba(217, 180, 92, .35),
+        inset 0 -4px 10px rgba(0, 0, 0, .5);
+    }
+
+    .board-frame::before,
+    .board-frame::after {
+      position: absolute;
+      left: calc(32px + var(--cell) / 2 - .32em);
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+      font-size: calc(var(--cell) * .36);
+      letter-spacing: calc(var(--cell) - .64em);
+      color: rgba(240, 220, 170, .85);
+      pointer-events: none;
+    }
+    .board-frame::before { content: "ABCDEFGHJKLMNO"; top: 7px; }
+    .board-frame::after { content: "ABCDEFGHJKLMNO"; bottom: 5px; }
+
+    #board {
+      background:
+        repeating-linear-gradient(90deg, rgba(122, 82, 36, .12) 0 2px, transparent 2px 9px),
+        repeating-linear-gradient(0deg, rgba(122, 82, 36, .06) 0 1px, transparent 1px 13px),
+        linear-gradient(135deg, #eec98c 0%, #e0ba7c 52%, #d2a55e 100%);
+      box-shadow: inset 0 0 40px rgba(101, 64, 24, .4), 0 0 0 1px rgba(255, 232, 180, .25);
+    }
+
+    .status-bar,
+    .replay-bar { width: var(--board-w); max-width: 100%; }
+    .status-bar { padding-top: 8px; padding-bottom: 8px; }
+
+    /* 右侧“对局设置”大面板 */
+    .side-panel {
+      padding: 22px 22px 20px;
+      border-radius: 18px;
+      box-shadow: 0 26px 56px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(217, 180, 92, .18), inset 0 1px 0 rgba(240, 230, 200, .08);
+    }
+
+    .panel-heading { align-items: center; }
+    .eyebrow { letter-spacing: .42em; font-size: 10px; }
+    .panel-heading h2 {
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 30px;
+      letter-spacing: .28em;
+    }
+
+    .section-title { font-size: 14px; }
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 8px;
+      border-radius: 2px;
+      background: var(--gold);
+      vertical-align: 2px;
+    }
+
+    .mode-btn { min-height: 42px; font-size: 14px; }
+    .variant-option { min-height: 48px; font-size: 13px; border-radius: 10px; }
+    .difficulty-option { min-height: 84px; border-radius: 12px; padding: 12px; }
+    .difficulty-top strong { font-size: 16px; }
+    .tool-btn { min-height: 52px; border-radius: 12px; font-size: 14px; }
+
+    @media (max-width: 1180px) {
+      .game-shell::before { display: none; }
+      .metrics { display: none; }
+    }
+
+    @media (max-width: 900px) {
+      .game-layout { grid-template-columns: minmax(0, 1fr); }
+      .side-panel { width: min(620px, 100%); margin-inline: auto; }
+      :root { --cell: clamp(18px, calc((100vw - 126px) / 15), 40px); }
+    }
+
+    @media (max-width: 560px) {
+      .game-shell { padding: 8px 8px 24px; }
+      .brand h1 { font-size: 36px; }
+      .brand-seal { display: none; }
+      :root {
+        --cell: clamp(17px, calc((100vw - 76px) / 15), 34px);
+        --board-w: calc(var(--cell) * 15 + 40px);
+      }
+      .board-frame { padding: 20px; }
+      .board-frame::before, .board-frame::after { left: calc(20px + var(--cell) / 2 - .32em); }
+      .player-bar { gap: 9px; padding: 6px 12px 6px 8px; }
+      .player-avatar { width: 38px; height: 38px; font-size: 17px; }
+      .player-meta strong { font-size: 16px; }
+      .player-meta small { font-size: 11px; }
+      .player-stone { display: none; }
+      .turn-tag { min-width: 0; margin-left: auto; font-size: 12px; padding: 5px 9px; }
+    }
   </style>
 </head>
 <body>
@@ -1315,7 +1618,7 @@
         <div class="brand-seal" aria-hidden="true">五</div>
         <div>
           <h1>五子棋</h1>
-          <p>一子落定，五连成局</p>
+          <p>连五成线 · 棋定乾坤</p>
         </div>
       </div>
       <div class="metrics" aria-label="对局状态">
@@ -1336,6 +1639,15 @@
 
     <div class="game-layout">
       <section class="board-stage" aria-label="棋盘区域">
+        <div class="player-bar player-bar--white" aria-label="白棋玩家">
+          <span class="player-avatar" aria-hidden="true">青</span>
+          <span class="player-meta">
+            <strong>青衫白子</strong>
+            <small>业余五段 · 持白棋</small>
+          </span>
+          <span class="player-stone player-stone--white" aria-hidden="true"></span>
+          <span class="turn-tag turn-tag--white" aria-hidden="true"></span>
+        </div>
         <div class="board-frame">
           <div id="board" role="grid" aria-label="15 乘 15 五子棋棋盘"></div>
           <div id="resultCard" class="result-card" hidden>
@@ -1348,6 +1660,15 @@
               <button id="resultSecondaryBtn" class="secondary-btn" type="button"></button>
             </div>
           </div>
+        </div>
+        <div class="player-bar player-bar--black" aria-label="黑棋玩家">
+          <span class="player-avatar" aria-hidden="true">墨</span>
+          <span class="player-meta">
+            <strong>墨子棋客 <em>你</em></strong>
+            <small>业余六段 · 持黑棋</small>
+          </span>
+          <span class="player-stone player-stone--black" aria-hidden="true"></span>
+          <span class="turn-tag turn-tag--black" aria-hidden="true"></span>
         </div>
         <div id="statusBar" class="status-bar" data-tone="human" aria-live="polite">
           <span class="turn-dot" aria-hidden="true"></span>
@@ -1387,8 +1708,8 @@
       <aside class="side-panel" aria-label="对弈设置">
         <div class="panel-heading">
           <div>
-            <span class="eyebrow">对弈设置</span>
-            <h2>选择玩法</h2>
+            <span class="eyebrow">GOMOKU</span>
+            <h2>对局设置</h2>
           </div>
           <button id="soundBtn" class="sound-btn" type="button" aria-pressed="true" title="关闭落子音效">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="sound-wave" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
