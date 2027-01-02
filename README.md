@@ -65,19 +65,3 @@ https://efanpp.github.io/gomoku/
 
 - `五子棋.html`：完整游戏页面，也是唯一的运行时文件
 - `index.html`：GitHub Pages 入口，自动跳转到 `五子棋.html`
-
-## 验证与协作（仅本地工作区，不随仓库发布）
-
-本仓库只发布上述 3 个文件；测试脚本、协作记录与评审文档保留在本地工作区。当前状态：核心逻辑回归 14 / 14 通过，真实浏览器渲染与交互断言（GATE-7）23 / 23 通过，连续 3 轮结果一致（F0 固定第 8 手，揭示延迟实测 3.38～3.39s）。
-
-```bash
-node tests/core.test.js                              # 14 项规则 / AI / 功能核心回归
-python scripts/visual_gate.py                        # GATE-7：无头 Edge / Chrome，23 项渲染与交互断言
-python scripts/verify.py .collab/tasks/TASK-006.md   # 机械门：白名单 + 单文件红线 + 回归 + GATE-7
-python scripts/doubao_bridge.py --health             # 豆包评审通道自检
-```
-
-- **GATE-7 断言范围**：红环颜色与光晕动画（computed）、连线描边颜色与 `vector-effect` 线宽换算、3 秒揭示窗时序与收紧后的窗口（2.8～4.0s）、闯关胜利全链路（星级 / 进度 / `localStorage` / 解锁下一关）、落点吸附与边缘 / 交界归属、键盘单落子、终局计时冻结、`data-tone` 唯一写入与无 `MutationObserver` 静态检查。
-- **不可用即未验**：GATE-7 缺少 playwright 或浏览器内核时记为「未验（FAIL）」，不计作通过。
-- **协作方式（v2.1）**：总控（WorkBuddy）兼实现与验收，豆包做事前评审与事后盲评，Codex 退役备用；完整契约见 `.collab/contract.md`，流程说明见 `.collab/PIPELINE-V2.md`。
-- **已知历史项**：TASK-006 旧工单重跑时会报工具文件不在其白名单内，属预期，不回改白名单。
